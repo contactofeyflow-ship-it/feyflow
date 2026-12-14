@@ -142,11 +142,11 @@
       animation: modalScaleIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Entrada escalonada de impacto para cards de colección */
+    /* Entrada escalonada para cards dentro de colecciones */
     @keyframes collectionCardDrop {
       0% {
         opacity: 0;
-        transform: translate3d(0, 26px, 0) scale(0.95);
+        transform: translate3d(0, 22px, 0) scale(0.96);
       }
       100% {
         opacity: 1;
@@ -155,100 +155,156 @@
     }
     .animate-collection-card {
       opacity: 0;
-      animation: collectionCardDrop 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: collectionCardDrop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* =========================================================
-       ESTILO 1: SPLIT CURTAIN (Obturador / Cortina Dividida Sobria)
-       ========================================================= */
-    @keyframes splitTop {
-      0% { transform: translate3d(0, -100%, 0); }
-      38%, 62% { transform: translate3d(0, 0%, 0); }
-      100% { transform: translate3d(0, -100%, 0); }
-    }
-    @keyframes splitBottom {
-      0% { transform: translate3d(0, 100%, 0); }
-      38%, 62% { transform: translate3d(0, 0%, 0); }
-      100% { transform: translate3d(0, 100%, 0); }
-    }
-    .anim-split-top {
-      animation: splitTop 0.72s cubic-bezier(0.77, 0, 0.175, 1) forwards;
-    }
-    .anim-split-bottom {
-      animation: splitBottom 0.72s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+    /* =====================================================================
+       NUEVOS 4 ESTILOS SIN CORTINAS NI FRANJAS (3D, BLUR Y ÓPTICA)
+       ===================================================================== */
+    .stage-3d {
+      perspective: 1400px;
+      transform-style: preserve-3d;
     }
 
-    /* =========================================================
-       ESTILO 2: HORIZONTAL WIPE (Barrido Lateral Lookbook)
-       ========================================================= */
-    @keyframes horizontalSweep {
-      0% { transform: translate3d(-105%, 0, 0); }
-      40%, 60% { transform: translate3d(0%, 0, 0); }
-      100% { transform: translate3d(105%, 0, 0); }
-    }
-    .anim-horizontal-sweep {
-      animation: horizontalSweep 0.68s cubic-bezier(0.77, 0, 0.175, 1) forwards;
-    }
-
-    /* =========================================================
-       ESTILO 3: IRIS REVEAL (Apertura Rectangular Minimalista)
-       ========================================================= */
-    @keyframes irisFrame {
+    /* 1. Z-DEPTH CAMERA (Profundidad de lente 3D + desenfoque) */
+    @keyframes zDepthOut {
       0% {
-        opacity: 0;
-        clip-path: inset(48% 48% 48% 48%);
-      }
-      38%, 62% {
         opacity: 1;
-        clip-path: inset(0% 0% 0% 0%);
-      }
-      100% {
-        opacity: 0;
-        clip-path: inset(48% 48% 48% 48%);
-      }
-    }
-    .anim-iris-frame {
-      animation: irisFrame 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* =========================================================
-       ESTILO 4: STUDIO STROBE (Fundido Oscuro + Línea Láser)
-       ========================================================= */
-    @keyframes strobeFade {
-      0% { opacity: 0; }
-      35%, 65% { opacity: 1; }
-      100% { opacity: 0; }
-    }
-    @keyframes laserLineExpand {
-      0% { transform: scaleX(0); opacity: 0; }
-      40% { transform: scaleX(1); opacity: 1; }
-      65% { transform: scaleX(1); opacity: 0.7; }
-      100% { transform: scaleX(0); opacity: 0; }
-    }
-    .anim-strobe-fade {
-      animation: strobeFade 0.66s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .anim-laser-line {
-      animation: laserLineExpand 0.66s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Texto central compartido para las 4 transiciones */
-    @keyframes labelCrispIn {
-      0% {
-        opacity: 0;
-        transform: translate3d(0, 8px, 0) scale(0.96);
-      }
-      35%, 65% {
-        opacity: 1;
+        filter: blur(0px);
         transform: translate3d(0, 0, 0) scale(1);
       }
       100% {
         opacity: 0;
-        transform: translate3d(0, -8px, 0) scale(1.02);
+        filter: blur(14px);
+        transform: translate3d(0, -18px, -220px) scale(0.86);
       }
     }
-    .anim-label-crisp {
-      animation: labelCrispIn 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    @keyframes zDepthIn {
+      0% {
+        opacity: 0;
+        filter: blur(16px);
+        transform: translate3d(0, 24px, 160px) scale(1.12);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0px);
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+    .trans-zdepth-out {
+      animation: zDepthOut 0.34s cubic-bezier(0.4, 0, 1, 1) forwards;
+      pointer-events: none;
+    }
+    .trans-zdepth-in {
+      animation: zDepthIn 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 2. FLIP 3D (Giro de escaparate en eje Y) */
+    @keyframes flip3dOut {
+      0% {
+        opacity: 1;
+        transform: rotateY(0deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: rotateY(-78deg) scale(0.9);
+      }
+    }
+    @keyframes flip3dIn {
+      0% {
+        opacity: 0;
+        transform: rotateY(78deg) scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: rotateY(0deg) scale(1);
+      }
+    }
+    .trans-flip-out {
+      transform-origin: center center;
+      animation: flip3dOut 0.32s cubic-bezier(0.4, 0, 1, 1) forwards;
+      pointer-events: none;
+    }
+    .trans-flip-in {
+      transform-origin: center center;
+      animation: flip3dIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 3. WARP BLUR (Golpe de velocidad con desenfoque óptico) */
+    @keyframes warpOut {
+      0% {
+        opacity: 1;
+        filter: blur(0px);
+        transform: translate3d(0, 0, 0) scaleX(1);
+      }
+      100% {
+        opacity: 0;
+        filter: blur(18px);
+        transform: translate3d(-65px, 0, 0) scaleX(1.08);
+      }
+    }
+    @keyframes warpIn {
+      0% {
+        opacity: 0;
+        filter: blur(18px);
+        transform: translate3d(75px, 0, 0) scaleX(1.08);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0px);
+        transform: translate3d(0, 0, 0) scaleX(1);
+      }
+    }
+    .trans-warp-out {
+      animation: warpOut 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
+      pointer-events: none;
+    }
+    .trans-warp-in {
+      animation: warpIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 4. ECLIPSE RADIAL (Expansión circular + halo de luz) */
+    @keyframes eclipseOut {
+      0% {
+        opacity: 1;
+        filter: blur(0px);
+        transform: scale(1);
+      }
+      100% {
+        opacity: 0;
+        filter: blur(10px);
+        transform: scale(0.94);
+      }
+    }
+    @keyframes eclipseIn {
+      0% {
+        opacity: 0.2;
+        clip-path: circle(6% at 50% 24%);
+      }
+      100% {
+        opacity: 1;
+        clip-path: circle(150% at 50% 24%);
+      }
+    }
+    @keyframes haloRingPulse {
+      0% {
+        opacity: 0.85;
+        transform: translate(-50%, -50%) scale(0.2);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2.4);
+      }
+    }
+    .trans-eclipse-out {
+      animation: eclipseOut 0.28s ease-in forwards;
+      pointer-events: none;
+    }
+    .trans-eclipse-in {
+      animation: eclipseIn 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-halo-ring {
+      animation: haloRingPulse 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
@@ -602,64 +658,13 @@
       );
     };
 
-    // Componente de transición con los 4 estilos urbanos y sobrios
-    const CollectionTransitionOverlay = ({ styleMode, label }) => {
-      if (!label) return null;
-
-      return (
-        <div className="fixed inset-0 z-[200] pointer-events-none flex items-center justify-center overflow-hidden">
-          {styleMode === 'split' && (
-            <>
-              <div className="anim-split-top absolute top-0 inset-x-0 h-1/2 bg-zinc-950 border-b border-lime-400/70 shadow-[0_10px_40px_rgba(0,0,0,0.9)]" />
-              <div className="anim-split-bottom absolute bottom-0 inset-x-0 h-1/2 bg-zinc-950 border-t border-lime-400/70 shadow-[0_-10px_40px_rgba(0,0,0,0.9)]" />
-              <div className="anim-label-crisp relative z-10 px-6 py-2 bg-black/90 border border-zinc-800 rounded-full">
-                <span className="font-anton text-white text-lg sm:text-3xl tracking-[0.22em] uppercase">
-                  {label}
-                </span>
-              </div>
-            </>
-          )}
-
-          {styleMode === 'horizontal' && (
-            <div className="anim-horizontal-sweep w-full h-full bg-zinc-950 border-x-2 border-lime-400 flex flex-col items-center justify-center px-6 text-center">
-              <span className="text-zinc-500 font-anton text-[10px] sm:text-xs tracking-[0.35em] uppercase mb-1.5">
-                FE &amp; FLOW ARCHIVE
-              </span>
-              <p className="anim-label-crisp font-anton text-white text-2xl sm:text-4xl tracking-[0.2em] uppercase">
-                {label}
-              </p>
-            </div>
-          )}
-
-          {styleMode === 'iris' && (
-            <div className="anim-iris-frame w-full h-full bg-black/95 border border-zinc-800 flex flex-col items-center justify-center px-6 text-center">
-              <div className="w-10 h-[1px] bg-lime-400 mb-3" />
-              <p className="anim-label-crisp font-anton text-white text-xl sm:text-4xl tracking-[0.24em] uppercase">
-                {label}
-              </p>
-              <div className="w-10 h-[1px] bg-lime-400 mt-3" />
-            </div>
-          )}
-
-          {styleMode === 'strobe' && (
-            <div className="anim-strobe-fade w-full h-full bg-black flex flex-col items-center justify-center px-6 text-center">
-              <p className="anim-label-crisp font-anton text-white text-xl sm:text-4xl tracking-[0.25em] uppercase mb-3">
-                {label}
-              </p>
-              <div className="anim-laser-line w-48 sm:w-80 h-[1.5px] bg-lime-400 shadow-[0_0_12px_rgba(163,230,53,0.8)]" />
-            </div>
-          )}
-        </div>
-      );
-    };
-
     const ProductCard = ({ product, index, onOpen, onImgError, compact = false, isCollection = false }) => {
       const { ref, visible } = useEditorialReveal((index % 2) * 75);
 
       return (
         <div
           ref={ref}
-          style={isCollection ? { animationDelay: `${0.32 + index * 0.07}s` } : undefined}
+          style={isCollection ? { animationDelay: `${0.14 + index * 0.06}s` } : undefined}
           className={isCollection ? 'animate-collection-card' : `editorial-reveal ${visible ? 'is-visible' : ''}`}
         >
           <div
@@ -723,8 +728,9 @@
       const nuevaVidaIds = ['01', '02', '03'];
       const gloriaIds = ['01', '02', '03', '04', '05'];
       const [activeCollection, setActiveCollection] = useState(null);
-      const [transitionStyle, setTransitionStyle] = useState('split');
-      const [shutterLabel, setShutterLabel] = useState('');
+      const [transitionStyle, setTransitionStyle] = useState('zdepth');
+      const [transitionPhase, setTransitionPhase] = useState('idle'); // 'idle' | 'out' | 'in'
+      const [showHalo, setShowHalo] = useState(false);
       const [bannerBg, setBannerBg] = useState(`${IMG_BASE}/${encodeURIComponent('FONDO-CARD-COLECCIÓN_2.jpg')}`);
       const [bannerDesign, setBannerDesign] = useState(`${IMG_BASE}/${encodeURIComponent('DISEÑO-COLECCIÓN.png')}`);
       const [bannerDesign2, setBannerDesign2] = useState(`${IMG_BASE}/${encodeURIComponent('DISEÑO-COLECCIÓN-2.png')}`);
@@ -756,28 +762,38 @@
 
       const closeProductModal = () => setSelectedProduct(null);
 
-      const triggerCollectionTransition = (targetCollection, label) => {
-        if (shutterLabel) return;
-        setShutterLabel(label);
+      // Transición directa sobre la escena (3D, Blur o Óptica) sin cortinas
+      const switchCollectionView = (targetCollection, overrideStyle) => {
+        const styleToUse = overrideStyle || transitionStyle;
+        if (transitionPhase !== 'idle') return;
+
+        setTransitionPhase('out');
+        if (styleToUse === 'eclipse') {
+          setShowHalo(true);
+          setTimeout(() => setShowHalo(false), 740);
+        }
+
         setTimeout(() => {
           setActiveCollection(targetCollection);
           window.scrollTo({ top: 0, behavior: 'instant' });
-        }, 310);
+          setTransitionPhase('in');
+        }, 290);
+
         setTimeout(() => {
-          setShutterLabel('');
-        }, 740);
+          setTransitionPhase('idle');
+        }, 940);
       };
 
       const handleOpenCollection = (colId) => {
         if (colId === 'col-1') {
-          triggerCollectionTransition('nueva-vida-01', 'COLECCIÓN • NUEVA VIDA 01');
+          switchCollectionView('nueva-vida-01');
         } else if (colId === 'col-2') {
-          triggerCollectionTransition('gloria-y-cenizas', 'COLECCIÓN • GLORIA Y CENIZAS');
+          switchCollectionView('gloria-y-cenizas');
         }
       };
 
       const handleBackToCatalog = () => {
-        triggerCollectionTransition(null, 'CATÁLOGO • DROPS');
+        switchCollectionView(null);
       };
 
       useEffect(() => {
@@ -983,15 +999,29 @@
       ];
 
       const transitionPresets = [
-        { id: 'split', label: '1. Obturador' },
-        { id: 'horizontal', label: '2. Barrido' },
-        { id: 'iris', label: '3. Marco' },
-        { id: 'strobe', label: '4. Láser' }
+        { id: 'zdepth', label: '1. Z-Depth 3D' },
+        { id: 'flip', label: '2. Giro 3D' },
+        { id: 'warp', label: '3. Warp Blur' },
+        { id: 'eclipse', label: '4. Eclipse' }
       ];
+
+      const getStageAnimClass = () => {
+        if (transitionPhase === 'idle') return '';
+        const map = {
+          zdepth: transitionPhase === 'out' ? 'trans-zdepth-out' : 'trans-zdepth-in',
+          flip: transitionPhase === 'out' ? 'trans-flip-out' : 'trans-flip-in',
+          warp: transitionPhase === 'out' ? 'trans-warp-out' : 'trans-warp-in',
+          eclipse: transitionPhase === 'out' ? 'trans-eclipse-out' : 'trans-eclipse-in'
+        };
+        return map[transitionStyle] || '';
+      };
 
       return (
         <div className="flex-1 w-full py-6 sm:py-24 px-4 sm:px-6 relative overflow-hidden">
-          <CollectionTransitionOverlay styleMode={transitionStyle} label={shutterLabel} />
+          {/* Halo óptico sutil para el estilo 4 (Eclipse) */}
+          {showHalo && (
+            <div className="fixed top-[28%] left-1/2 w-[50vmax] h-[50vmax] rounded-full border border-lime-400/50 shadow-[0_0_60px_rgba(163,230,53,0.25)] pointer-events-none z-[150] animate-halo-ring" />
+          )}
 
           {activeCollection && (
             <div className="absolute top-0 inset-x-0 h-[380px] bg-[radial-gradient(ellipse_at_top,rgba(163,230,53,0.1)_0%,transparent_70%)] pointer-events-none z-0" />
@@ -1001,7 +1031,7 @@
             {/* Barra temporal para que pruebes los 4 estilos de transición */}
             <div className="flex flex-wrap items-center justify-between gap-2 mb-5 sm:mb-7 bg-zinc-950/90 border border-zinc-800 rounded-2xl px-3.5 py-2">
               <span className="text-[11px] sm:text-xs text-zinc-400 uppercase tracking-widest font-medium">
-                Probar transición de colección:
+                Probar estilo 3D / Blur:
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {transitionPresets.map((preset) => {
@@ -1012,9 +1042,9 @@
                       type="button"
                       onClick={() => {
                         setTransitionStyle(preset.id);
-                        triggerCollectionTransition(
-                          activeCollection || 'nueva-vida-01',
-                          activeCollection ? 'CATÁLOGO • DROPS' : 'VISTA PREVIA • TRANSICIÓN'
+                        switchCollectionView(
+                          activeCollection ? null : 'nueva-vida-01',
+                          preset.id
                         );
                       }}
                       className={`px-2.5 py-1 rounded-lg font-anton text-[11px] sm:text-xs tracking-wider transition-colors cursor-pointer ${
@@ -1030,150 +1060,155 @@
               </div>
             </div>
 
-            {activeCollection === 'nueva-vida-01' ? (
-              <div key="view-nueva-vida">
-                <div className="mb-6 sm:mb-8">
-                  <button
-                    type="button"
-                    onClick={handleBackToCatalog}
-                    className="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-lime-400 text-zinc-200 hover:text-lime-400 font-anton text-xs sm:text-sm tracking-widest uppercase px-4 py-2.5 rounded-full transition-all duration-200 active:scale-95 cursor-pointer"
-                  >
-                    <Icons.ArrowLeft className="w-4 h-4" />
-                    <span>VOLVER AL CATÁLOGO</span>
-                  </button>
-                </div>
-
-                <div className="text-center mb-8 sm:mb-12">
-                  <span className="text-lime-400 font-anton text-xs sm:text-sm tracking-[0.28em] uppercase block mb-2">
-                    EDICIÓN LIMITADA • COLECCIÓN EXCLUSIVA
-                  </span>
-                  <h1 className="font-anton text-white text-3xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
-                    <RevealLine delay={0.18}>COLECCIÓN&nbsp;</RevealLine>
-                    <span className="text-lime-400">
-                      <RevealLine delay={0.28}>&ldquo;NUEVA VIDA 01&rdquo;</RevealLine>
-                    </span>
-                  </h1>
-                </div>
-
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8 max-w-5xl mx-auto">
-                  {nuevaVidaProducts.map((product, idx) => (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                      index={idx}
-                      isCollection
-                      onOpen={openProductModal}
-                      onImgError={handleNuevaVidaImgError}
-                    />
-                  ))}
-                </div>
-              </div>
-            ) : activeCollection === 'gloria-y-cenizas' ? (
-              <div key="view-gloria">
-                <div className="mb-6 sm:mb-8">
-                  <button
-                    type="button"
-                    onClick={handleBackToCatalog}
-                    className="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-lime-400 text-zinc-200 hover:text-lime-400 font-anton text-xs sm:text-sm tracking-widest uppercase px-4 py-2.5 rounded-full transition-all duration-200 active:scale-95 cursor-pointer"
-                  >
-                    <Icons.ArrowLeft className="w-4 h-4" />
-                    <span>VOLVER AL CATÁLOGO</span>
-                  </button>
-                </div>
-
-                <div className="text-center mb-8 sm:mb-12">
-                  <span className="text-lime-400 font-anton text-xs sm:text-sm tracking-[0.28em] uppercase block mb-2">
-                    EDICIÓN LIMITADA • COLECCIÓN EXCLUSIVA
-                  </span>
-                  <h1 className="font-anton text-white text-3xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
-                    <RevealLine delay={0.18}>COLECCIÓN&nbsp;</RevealLine>
-                    <span className="text-lime-400">
-                      <RevealLine delay={0.28}>&ldquo;GLORIA Y CENIZAS&rdquo;</RevealLine>
-                    </span>
-                  </h1>
-                </div>
-
-                <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-5 lg:gap-4">
-                  {gloriaProducts.map((product, idx) => (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                      index={idx}
-                      compact
-                      isCollection
-                      onOpen={openProductModal}
-                      onImgError={handleGloriaImgError}
-                    />
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div key="view-drops">
-                <div className="text-center mb-6 sm:mb-10">
-                  <h1 className="font-anton text-white text-2xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
-                    <RevealLine delay={0.05}>ELEVA TU ESTILO CON LO QUE&nbsp;</RevealLine>
-                    <span className="text-lime-400">
-                      <RevealLine delay={0.2}>TENEMOS PARA TI</RevealLine>
-                    </span>
-                  </h1>
-                </div>
-
-                <div style={{ animationDelay: '0.28s' }} className="w-full mb-8 sm:mb-14 animate-cinematic-focus grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6 lg:gap-8">
-                  {collections.map((col) => (
-                    <div
-                      key={col.id}
-                      onClick={() => handleOpenCollection(col.id)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          handleOpenCollection(col.id);
-                        }
-                      }}
-                      className="collection-sheen group relative w-full rounded-xl sm:rounded-2xl overflow-hidden border border-zinc-700/60 hover:border-lime-400 shadow-2xl hover:shadow-[0_14px_32px_-8px_rgba(163,230,53,0.32)] hover:-translate-y-1.5 transition-all duration-300 bg-gradient-to-r from-zinc-400 via-zinc-200 to-zinc-100 cursor-pointer"
-                    >
-                      {bgLoaded && (
-                        <img src={bannerBg} alt="" onError={() => setBgLoaded(false)} className="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-500 group-hover:scale-105" />
-                      )}
-                      <div className="relative z-10 flex flex-row items-center justify-between px-3.5 sm:px-7 py-2.5 sm:py-6 gap-2 sm:gap-4 min-h-[125px] sm:min-h-[210px]">
-                        <div className="w-[46%] sm:w-[46%] flex flex-col justify-center text-left select-none shrink-0">
-                          <h1 className="font-anton text-zinc-800 text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-none uppercase drop-shadow-sm transition-transform duration-300 group-hover:translate-x-1">
-                            COLECCIÓN
-                          </h1>
-                          <p className="text-zinc-700 font-semibold tracking-[0.07em] sm:tracking-[0.11em] text-[11px] sm:text-sm lg:text-base mt-1.5 sm:mt-2 uppercase whitespace-nowrap transition-transform duration-300 group-hover:translate-x-1">
-                            {col.subtitle}
-                          </p>
-                        </div>
-
-                        <div className="w-[54%] sm:w-[54%] flex items-center justify-end overflow-hidden">
-                          {col.loaded && (
-                            <img
-                              src={col.img}
-                              alt={col.alt}
-                              onError={col.onError}
-                              className="w-full max-h-[155px] sm:max-h-[185px] object-contain rounded-xl drop-shadow-md transition-transform duration-500 ease-out group-hover:scale-108 group-hover:-rotate-1"
-                            />
-                          )}
-                        </div>
-                      </div>
+            {/* Escenario 3D donde ocurre la transición directa */}
+            <div className="stage-3d">
+              <div className={getStageAnimClass()}>
+                {activeCollection === 'nueva-vida-01' ? (
+                  <div key="view-nueva-vida">
+                    <div className="mb-6 sm:mb-8">
+                      <button
+                        type="button"
+                        onClick={handleBackToCatalog}
+                        className="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-lime-400 text-zinc-200 hover:text-lime-400 font-anton text-xs sm:text-sm tracking-widest uppercase px-4 py-2.5 rounded-full transition-all duration-200 active:scale-95 cursor-pointer"
+                      >
+                        <Icons.ArrowLeft className="w-4 h-4" />
+                        <span>VOLVER AL CATÁLOGO</span>
+                      </button>
                     </div>
-                  ))}
-                </div>
 
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
-                  {products.map((product, idx) => (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                      index={idx}
-                      onOpen={openProductModal}
-                      onImgError={handleProductImgError}
-                    />
-                  ))}
-                </div>
+                    <div className="text-center mb-8 sm:mb-12">
+                      <span className="text-lime-400 font-anton text-xs sm:text-sm tracking-[0.28em] uppercase block mb-2">
+                        EDICIÓN LIMITADA • COLECCIÓN EXCLUSIVA
+                      </span>
+                      <h1 className="font-anton text-white text-3xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
+                        <RevealLine delay={0.05}>COLECCIÓN&nbsp;</RevealLine>
+                        <span className="text-lime-400">
+                          <RevealLine delay={0.16}>&ldquo;NUEVA VIDA 01&rdquo;</RevealLine>
+                        </span>
+                      </h1>
+                    </div>
+
+                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8 max-w-5xl mx-auto">
+                      {nuevaVidaProducts.map((product, idx) => (
+                        <ProductCard
+                          key={product.id}
+                          product={product}
+                          index={idx}
+                          isCollection
+                          onOpen={openProductModal}
+                          onImgError={handleNuevaVidaImgError}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ) : activeCollection === 'gloria-y-cenizas' ? (
+                  <div key="view-gloria">
+                    <div className="mb-6 sm:mb-8">
+                      <button
+                        type="button"
+                        onClick={handleBackToCatalog}
+                        className="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-lime-400 text-zinc-200 hover:text-lime-400 font-anton text-xs sm:text-sm tracking-widest uppercase px-4 py-2.5 rounded-full transition-all duration-200 active:scale-95 cursor-pointer"
+                      >
+                        <Icons.ArrowLeft className="w-4 h-4" />
+                        <span>VOLVER AL CATÁLOGO</span>
+                      </button>
+                    </div>
+
+                    <div className="text-center mb-8 sm:mb-12">
+                      <span className="text-lime-400 font-anton text-xs sm:text-sm tracking-[0.28em] uppercase block mb-2">
+                        EDICIÓN LIMITADA • COLECCIÓN EXCLUSIVA
+                      </span>
+                      <h1 className="font-anton text-white text-3xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
+                        <RevealLine delay={0.05}>COLECCIÓN&nbsp;</RevealLine>
+                        <span className="text-lime-400">
+                          <RevealLine delay={0.16}>&ldquo;GLORIA Y CENIZAS&rdquo;</RevealLine>
+                        </span>
+                      </h1>
+                    </div>
+
+                    <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-5 lg:gap-4">
+                      {gloriaProducts.map((product, idx) => (
+                        <ProductCard
+                          key={product.id}
+                          product={product}
+                          index={idx}
+                          compact
+                          isCollection
+                          onOpen={openProductModal}
+                          onImgError={handleGloriaImgError}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div key="view-drops">
+                    <div className="text-center mb-6 sm:mb-10">
+                      <h1 className="font-anton text-white text-2xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
+                        <RevealLine delay={0.05}>ELEVA TU ESTILO CON LO QUE&nbsp;</RevealLine>
+                        <span className="text-lime-400">
+                          <RevealLine delay={0.2}>TENEMOS PARA TI</RevealLine>
+                        </span>
+                      </h1>
+                    </div>
+
+                    <div style={{ animationDelay: '0.28s' }} className="w-full mb-8 sm:mb-14 animate-cinematic-focus grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6 lg:gap-8">
+                      {collections.map((col) => (
+                        <div
+                          key={col.id}
+                          onClick={() => handleOpenCollection(col.id)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleOpenCollection(col.id);
+                            }
+                          }}
+                          className="collection-sheen group relative w-full rounded-xl sm:rounded-2xl overflow-hidden border border-zinc-700/60 hover:border-lime-400 shadow-2xl hover:shadow-[0_14px_32px_-8px_rgba(163,230,53,0.32)] hover:-translate-y-1.5 transition-all duration-300 bg-gradient-to-r from-zinc-400 via-zinc-200 to-zinc-100 cursor-pointer"
+                        >
+                          {bgLoaded && (
+                            <img src={bannerBg} alt="" onError={() => setBgLoaded(false)} className="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-500 group-hover:scale-105" />
+                          )}
+                          <div className="relative z-10 flex flex-row items-center justify-between px-3.5 sm:px-7 py-2.5 sm:py-6 gap-2 sm:gap-4 min-h-[125px] sm:min-h-[210px]">
+                            <div className="w-[46%] sm:w-[46%] flex flex-col justify-center text-left select-none shrink-0">
+                              <h1 className="font-anton text-zinc-800 text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-none uppercase drop-shadow-sm transition-transform duration-300 group-hover:translate-x-1">
+                                COLECCIÓN
+                              </h1>
+                              <p className="text-zinc-700 font-semibold tracking-[0.07em] sm:tracking-[0.11em] text-[11px] sm:text-sm lg:text-base mt-1.5 sm:mt-2 uppercase whitespace-nowrap transition-transform duration-300 group-hover:translate-x-1">
+                                {col.subtitle}
+                              </p>
+                            </div>
+
+                            <div className="w-[54%] sm:w-[54%] flex items-center justify-end overflow-hidden">
+                              {col.loaded && (
+                                <img
+                                  src={col.img}
+                                  alt={col.alt}
+                                  onError={col.onError}
+                                  className="w-full max-h-[155px] sm:max-h-[185px] object-contain rounded-xl drop-shadow-md transition-transform duration-500 ease-out group-hover:scale-108 group-hover:-rotate-1"
+                                />
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
+                      {products.map((product, idx) => (
+                        <ProductCard
+                          key={product.id}
+                          product={product}
+                          index={idx}
+                          onOpen={openProductModal}
+                          onImgError={handleProductImgError}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
 
           {selectedProduct && (
