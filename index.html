@@ -143,6 +143,9 @@
     // Correo de destino del formulario de contacto
     const CONTACT_EMAIL = 'contacto.feyflow@gmail.com';
 
+    // Tallas disponibles desde la 2 hasta la 3XL
+    const SIZE_OPTIONS = ['2', '4', '6', '8', '10', '12', '14', '16', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
+
     // Hook ligero de aparición al hacer scroll
     const useEditorialReveal = (delayMs = 0) => {
       const ref = useRef(null);
@@ -543,10 +546,12 @@
       );
       const [selectedProduct, setSelectedProduct] = useState(null);
       const [selectedVariantId, setSelectedVariantId] = useState('polo');
+      const [selectedSize, setSelectedSize] = useState('M');
 
       const openProductModal = (product) => {
         setSelectedProduct(product);
         setSelectedVariantId('polo');
+        setSelectedSize('M');
       };
 
       const closeProductModal = () => setSelectedProduct(null);
@@ -638,8 +643,8 @@
       const poleraOptions = GARMENT_OPTIONS.filter((opt) => opt.category === 'polera');
 
       const handleWhatsAppOrder = () => {
-        if (!selectedProduct || !activeVariant) return;
-        const msg = `¡Hola Fe & Flow! Quiero agendar y comprar:\n• Diseño: ${selectedProduct.title} ${selectedProduct.quote}\n• Prenda: ${activeVariant.categoryLabel} ${activeVariant.name} (${activeVariant.detail})\n• Valor: ${activeVariant.priceFormatted}`;
+        if (!selectedProduct || !activeVariant || !selectedSize) return;
+        const msg = `¡Hola Fe & Flow! Quiero agendar y comprar:\n• Diseño: ${selectedProduct.title} ${selectedProduct.quote}\n• Prenda: ${activeVariant.categoryLabel} ${activeVariant.name} (${activeVariant.detail})\n• Talla: ${selectedSize}\n• Valor: ${activeVariant.priceFormatted}`;
         const baseUrl = WHATSAPP_PHONE ? `https://wa.me/${WHATSAPP_PHONE}` : 'https://api.whatsapp.com/send';
         window.open(`${baseUrl}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
       };
@@ -704,7 +709,7 @@
               onClick={closeProductModal}
             >
               <div
-                className="animate-modal-in relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto bg-zinc-950 border border-zinc-800 rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-7"
+                className="animate-modal-in relative w-full max-w-3xl max-h-[92dvh] overflow-y-auto bg-zinc-950 border border-zinc-800 rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-7"
                 onClick={(e) => e.stopPropagation()}
               >
                 <button
@@ -745,15 +750,15 @@
                     </div>
                   </div>
 
-                  <div className="md:col-span-7 flex flex-col space-y-4 sm:space-y-5">
+                  <div className="md:col-span-7 flex flex-col space-y-4 sm:space-y-4">
                     <div>
-                      <div className="flex items-center justify-between mb-2.5">
+                      <div className="flex items-center justify-between mb-2">
                         <p className="text-zinc-300 text-xs uppercase tracking-widest font-semibold">
                           Modelos de Polerón
                         </p>
                         <span className="text-[11px] text-zinc-500">Elige 1 opción</span>
                       </div>
-                      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                      <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                         {poleronOptions.map((opt) => {
                           const isSelected = selectedVariantId === opt.id;
                           return (
@@ -762,14 +767,14 @@
                               type="button"
                               onClick={() => setSelectedVariantId(opt.id)}
                               aria-pressed={isSelected}
-                              className={`aspect-square flex flex-col items-center justify-between text-center p-2.5 sm:p-3 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
+                              className={`aspect-square flex flex-col items-center justify-between text-center p-2 sm:p-2.5 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
                                 isSelected
                                   ? 'bg-lime-400/15 border-lime-400 text-lime-400 shadow-[0_0_20px_rgba(163,230,53,0.22)] ring-1 ring-lime-400/50'
                                   : 'bg-zinc-900/70 border-zinc-800 text-zinc-300 hover:border-zinc-600 hover:text-white'
                               }`}
                             >
-                              <GarmentIcon type={opt.id} className={`w-10 h-10 sm:w-12 sm:h-12 shrink-0 mt-0.5 transition-transform duration-200 ${isSelected ? 'scale-110' : ''}`} />
-                              <div className="my-1">
+                              <GarmentIcon type={opt.id} className={`w-9 h-9 sm:w-11 sm:h-11 shrink-0 mt-0.5 transition-transform duration-200 ${isSelected ? 'scale-110' : ''}`} />
+                              <div className="my-0.5">
                                 <span className="font-anton text-xs sm:text-sm tracking-wide text-white block leading-tight">
                                   {opt.name}
                                 </span>
@@ -787,13 +792,13 @@
                     </div>
 
                     <div>
-                      <div className="flex items-center justify-between mb-2.5">
+                      <div className="flex items-center justify-between mb-2">
                         <p className="text-zinc-300 text-xs uppercase tracking-widest font-semibold">
                           Tipos de Polera
                         </p>
                         <span className="text-[11px] text-zinc-500">O elige 1 tipo</span>
                       </div>
-                      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                      <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                         {poleraOptions.map((opt) => {
                           const isSelected = selectedVariantId === opt.id;
                           return (
@@ -802,14 +807,14 @@
                               type="button"
                               onClick={() => setSelectedVariantId(opt.id)}
                               aria-pressed={isSelected}
-                              className={`min-h-[125px] sm:min-h-[140px] flex flex-col items-center justify-between text-center p-2.5 sm:p-3.5 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
+                              className={`min-h-[115px] sm:min-h-[128px] flex flex-col items-center justify-between text-center p-2.5 sm:p-3 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
                                 isSelected
                                   ? 'bg-lime-400/15 border-lime-400 text-lime-400 shadow-[0_0_20px_rgba(163,230,53,0.22)] ring-1 ring-lime-400/50'
                                   : 'bg-zinc-900/70 border-zinc-800 text-zinc-300 hover:border-zinc-600 hover:text-white'
                               }`}
                             >
-                              <GarmentIcon type={opt.id} className={`w-10 h-10 sm:w-12 sm:h-12 shrink-0 transition-transform duration-200 ${isSelected ? 'scale-110' : ''}`} />
-                              <div className="my-1">
+                              <GarmentIcon type={opt.id} className={`w-9 h-9 sm:w-11 sm:h-11 shrink-0 transition-transform duration-200 ${isSelected ? 'scale-110' : ''}`} />
+                              <div className="my-0.5">
                                 <span className="font-anton text-xs sm:text-sm tracking-wide text-white block leading-tight">
                                   {opt.name}
                                 </span>
@@ -826,16 +831,51 @@
                       </div>
                     </div>
 
+                    {/* Selector de Tallas (2 a 3XL) */}
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <p className="text-zinc-300 text-xs uppercase tracking-widest font-semibold">
+                          Elige tu Talla
+                        </p>
+                        <span className="text-[11px] text-lime-400 font-medium">
+                          Talla {selectedSize}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-5 sm:grid-cols-8 gap-1.5 sm:gap-2">
+                        {SIZE_OPTIONS.map((size) => {
+                          const isSizeSelected = selectedSize === size;
+                          return (
+                            <button
+                              key={size}
+                              type="button"
+                              onClick={() => setSelectedSize(size)}
+                              aria-pressed={isSizeSelected}
+                              className={`py-2 px-1 rounded-lg border font-anton text-xs sm:text-sm tracking-wider transition-all duration-150 active:scale-95 cursor-pointer ${
+                                isSizeSelected
+                                  ? 'bg-lime-400 border-lime-400 text-black shadow-[0_0_14px_rgba(163,230,53,0.35)]'
+                                  : 'bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:border-zinc-600 hover:text-white'
+                              }`}
+                            >
+                              {size}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
                     <div className="pt-2 border-t border-zinc-800/80 space-y-3">
                       {activeVariant && (
-                        <div className="flex items-center justify-between bg-zinc-900/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
+                        <div className="flex items-center justify-between gap-2 bg-zinc-900/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
                           <span className="text-zinc-300">
                             Seleccionado:{' '}
                             <strong className="text-white">
                               {activeVariant.categoryLabel} {activeVariant.name}
                             </strong>
+                            <span className="ml-1.5 inline-block bg-lime-400/15 text-lime-400 border border-lime-400/40 font-anton text-[11px] px-2 py-0.5 rounded-md tracking-wider">
+                              TALLA {selectedSize}
+                            </span>
                           </span>
-                          <span className="font-anton text-lime-400 text-base sm:text-lg">
+                          <span className="font-anton text-lime-400 text-base sm:text-lg shrink-0">
                             {activeVariant.priceFormatted}
                           </span>
                         </div>
@@ -843,7 +883,7 @@
 
                       <button
                         type="button"
-                        disabled={!activeVariant}
+                        disabled={!activeVariant || !selectedSize}
                         onClick={handleWhatsAppOrder}
                         className="btn-glint w-full flex items-center justify-center gap-2.5 bg-lime-400 hover:bg-lime-300 disabled:bg-zinc-800 disabled:text-zinc-500 text-black font-anton text-base sm:text-lg tracking-wider py-3.5 px-6 rounded-xl transition-transform duration-300 hover:scale-[1.01] active:scale-95 shadow-[0_0_25px_rgba(163,230,53,0.25)] cursor-pointer disabled:cursor-not-allowed"
                       >
