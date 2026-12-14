@@ -27,8 +27,8 @@
     @keyframes letterFlicker {
       0% {
         opacity: 0;
-        filter: brightness(2.5);
-        transform: translateY(10px) scale(0.92);
+        filter: brightness(2.2);
+        transform: translateY(8px);
       }
       25% {
         opacity: 1;
@@ -38,7 +38,7 @@
       }
       70% {
         opacity: 1;
-        filter: brightness(1.6);
+        filter: brightness(1.5);
       }
       85% {
         opacity: 0.55;
@@ -46,12 +46,12 @@
       100% {
         opacity: 1;
         filter: brightness(1);
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
       }
     }
     .animate-letter-flicker {
       opacity: 0;
-      animation: letterFlicker 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: letterFlicker 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* 2. Resplandor neón pulsante para títulos */
@@ -60,7 +60,7 @@
         text-shadow: 0 0 18px rgba(163, 230, 53, 0.35), 0 0 42px rgba(163, 230, 53, 0.15);
       }
       50% {
-        text-shadow: 0 0 28px rgba(163, 230, 53, 0.7), 0 0 65px rgba(163, 230, 53, 0.35);
+        text-shadow: 0 0 26px rgba(163, 230, 53, 0.65), 0 0 58px rgba(163, 230, 53, 0.3);
       }
     }
     .animate-neon-pulse {
@@ -70,65 +70,28 @@
     /* 3. Onda expansiva en botones principales (CTA) */
     @keyframes ctaRipple {
       0% {
-        box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.65), 0 0 30px rgba(163, 230, 53, 0.35);
+        box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.6), 0 0 26px rgba(163, 230, 53, 0.3);
       }
       70% {
-        box-shadow: 0 0 0 18px rgba(163, 230, 53, 0), 0 0 35px rgba(163, 230, 53, 0.45);
+        box-shadow: 0 0 0 14px rgba(163, 230, 53, 0), 0 0 32px rgba(163, 230, 53, 0.4);
       }
       100% {
-        box-shadow: 0 0 0 0 rgba(163, 230, 53, 0), 0 0 30px rgba(163, 230, 53, 0.35);
+        box-shadow: 0 0 0 0 rgba(163, 230, 53, 0), 0 0 26px rgba(163, 230, 53, 0.3);
       }
     }
     .animate-cta-ripple {
       animation: ctaRipple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
-    /* 4. Cinta cinética infinita (Marquee Motion Graphics) */
-    @keyframes marqueeScroll {
-      0% {
-        transform: translate3d(0%, 0, 0);
-      }
-      100% {
-        transform: translate3d(-50%, 0, 0);
-      }
-    }
-    .animate-marquee {
-      display: flex;
-      width: max-content;
-      animation: marqueeScroll 22s linear infinite;
-    }
-    .animate-marquee:hover {
-      animation-play-state: paused;
-    }
-
-    /* 5. Barrido de transición de escena (Wipe Wipe) */
-    @keyframes sceneWipe {
-      0% {
-        transform: translateX(-105%) skewX(-12deg);
-      }
-      45% {
-        transform: translateX(0%) skewX(-12deg);
-      }
-      55% {
-        transform: translateX(0%) skewX(-12deg);
-      }
-      100% {
-        transform: translateX(105%) skewX(-12deg);
-      }
-    }
-    .animate-scene-wipe {
-      animation: sceneWipe 0.62s cubic-bezier(0.77, 0, 0.175, 1) forwards;
-    }
-
-    /* 6. Entrada con rebote elástico (Spring Pop) */
+    /* 4. Entrada con rebote elástico (Spring Pop) */
     @keyframes springPop {
       0% {
         opacity: 0;
-        transform: scale(0.88) translateY(24px);
+        transform: scale(0.92) translateY(18px);
       }
-      65% {
+      70% {
         opacity: 1;
-        transform: scale(1.02) translateY(-3px);
+        transform: scale(1.01) translateY(-2px);
       }
       100% {
         opacity: 1;
@@ -136,80 +99,61 @@
       }
     }
     .animate-spring-pop {
-      animation: springPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: springPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* 7. Partículas flotantes ambientales */
-    @keyframes floatParticle {
-      0% {
-        transform: translateY(0px) translateX(0px) scale(0.8);
-        opacity: 0;
+    /* 5. Destello diagonal en tarjetas (solo desktop con hover) */
+    @media (hover: hover) {
+      .card-sheen {
+        position: relative;
+        overflow: hidden;
       }
-      25% {
-        opacity: 0.75;
+      .card-sheen::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -130%;
+        width: 65%;
+        height: 200%;
+        background: linear-gradient(
+          to right,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(163, 230, 53, 0.14) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        transform: rotate(25deg);
+        transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
+        z-index: 20;
       }
-      75% {
-        opacity: 0.6;
+      .card-sheen:hover::after {
+        left: 160%;
       }
-      100% {
-        transform: translateY(-140px) translateX(25px) scale(1.2);
-        opacity: 0;
-      }
-    }
-    .animate-particle {
-      animation: floatParticle linear infinite;
     }
 
-    /* 8. Destello diagonal en tarjetas (Sheen) */
-    .card-sheen {
-      position: relative;
-      overflow: hidden;
-    }
-    .card-sheen::after {
-      content: '';
-      position: absolute;
-      top: -50%;
-      left: -130%;
-      width: 65%;
-      height: 200%;
-      background: linear-gradient(
-        to right,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(163, 230, 53, 0.14) 50%,
-        rgba(255, 255, 255, 0) 100%
-      );
-      transform: rotate(25deg);
-      transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-      z-index: 20;
-    }
-    .card-sheen:hover::after {
-      left: 160%;
-    }
-
-    /* 9. Flotación suave para banner destacado */
+    /* 6. Flotación suave para banner destacado */
     @keyframes gentleFloat {
       0%, 100% {
         transform: translateY(0px);
       }
       50% {
-        transform: translateY(-6px);
+        transform: translateY(-5px);
       }
     }
     .animate-gentle-float {
       animation: gentleFloat 4.5s ease-in-out infinite;
     }
 
-    /* 10. Scroll Reveal escalonado */
+    /* 7. Scroll Reveal escalonado */
     .reveal-item {
       opacity: 0;
-      transform: translateY(34px) scale(0.95);
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(24px);
+      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .reveal-item.is-visible {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
   </style>
 </head>
@@ -241,7 +185,7 @@
               observer.disconnect();
             }
           },
-          { threshold: 0.1 }
+          { threshold: 0.08 }
         );
         observer.observe(el);
         return () => observer.disconnect();
@@ -250,21 +194,20 @@
       return { ref, visible };
     };
 
-    // Contenedor con inclinación 3D interactiva (Motion Tilt)
+    // Contenedor con inclinación 3D solo en dispositivos con mouse (sin lag en móvil)
     const TiltCard = ({ children, className = '', onClick, role, tabIndex, onKeyDown }) => {
       const cardRef = useRef(null);
-      const [tiltStyle, setTiltStyle] = useState({
-        transform: 'perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)'
-      });
+      const [tiltStyle, setTiltStyle] = useState({});
 
       const handleMouseMove = (e) => {
+        if (window.matchMedia('(pointer: coarse)').matches) return;
         const el = cardRef.current;
         if (!el) return;
         const rect = el.getBoundingClientRect();
         const x = (e.clientX - rect.left) / rect.width;
         const y = (e.clientY - rect.top) / rect.height;
-        const rotateX = (0.5 - y) * 10;
-        const rotateY = (x - 0.5) * 10;
+        const rotateX = (0.5 - y) * 9;
+        const rotateY = (x - 0.5) * 9;
         setTiltStyle({
           transform: `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`,
           transition: 'transform 0.1s ease-out'
@@ -272,9 +215,10 @@
       };
 
       const handleMouseLeave = () => {
+        if (window.matchMedia('(pointer: coarse)').matches) return;
         setTiltStyle({
           transform: 'perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)',
-          transition: 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)'
+          transition: 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)'
         });
       };
 
@@ -443,33 +387,6 @@
       </span>
     );
 
-    // Cinta cinética estilo pasarela Motion Graphics
-    const KineticMarquee = () => {
-      const items = [
-        'FE & FLOW',
-        'VISTE LA ETERNIDAD',
-        'COLECCIÓN NUEVA VIDA 01',
-        'STREETWEAR CON PROPÓSITO',
-        'ENVÍOS A TODO CHILE'
-      ];
-      return (
-        <div className="w-full overflow-hidden bg-lime-400 text-black py-2 sm:py-2.5 border-y border-lime-300 shadow-[0_0_25px_rgba(163,230,53,0.2)] mb-8 sm:mb-12 select-none">
-          <div className="animate-marquee">
-            {[0, 1].map((loopIdx) => (
-              <div key={loopIdx} className="flex items-center shrink-0">
-                {items.map((text, i) => (
-                  <span key={i} className="inline-flex items-center font-anton text-xs sm:text-base tracking-[0.2em] uppercase mx-4 sm:mx-6">
-                    <span>{text}</span>
-                    <span className="ml-8 sm:ml-12 text-black/60">✦</span>
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    };
-
     const BrandLogo = ({ repoLogoUrl, repoLoaded, className = 'h-12 w-auto', onClick }) => {
       const [fallbackIdx, setFallbackIdx] = useState(0);
       const candidates = [
@@ -540,17 +457,6 @@
         }
       };
 
-      const particles = useMemo(() => (
-        Array.from({ length: 14 }, (_, i) => ({
-          id: i,
-          left: `${(i * 7 + 5) % 94}%`,
-          bottom: `${(i * 11) % 35}%`,
-          size: i % 3 === 0 ? 'w-1.5 h-1.5' : 'w-1 h-1',
-          duration: `${5.5 + (i % 5) * 1.4}s`,
-          delay: `${(i % 6) * 0.7}s`
-        }))
-      ), []);
-
       return (
         <section className="relative flex-1 w-full min-h-[100dvh] flex items-center justify-center overflow-hidden px-5 sm:px-8">
           <video
@@ -561,26 +467,10 @@
             muted
             playsInline
             onError={handleVideoError}
-            className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none scale-105"
+            className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
           />
           <div className="absolute inset-0 bg-black/75 z-10 pointer-events-none" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(163,230,53,0.12)_0%,transparent_65%)] z-10 pointer-events-none" />
-
-          {/* Partículas flotantes de ambiente */}
-          <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
-            {particles.map((p) => (
-              <span
-                key={p.id}
-                style={{
-                  left: p.left,
-                  bottom: p.bottom,
-                  animationDuration: p.duration,
-                  animationDelay: p.delay
-                }}
-                className={`absolute rounded-full bg-lime-400/70 blur-[0.5px] animate-particle ${p.size}`}
-              />
-            ))}
-          </div>
 
           <div className="relative z-20 max-w-5xl mx-auto text-center flex flex-col items-center pt-16 pb-20 sm:py-0">
             <p className="font-anton text-lime-400 tracking-[0.22em] text-xs sm:text-xl md:text-2xl mb-2.5 sm:mb-4 uppercase">
@@ -604,7 +494,7 @@
             </h1>
 
             <div
-              style={{ textWrap: 'balance', animationDelay: '1.25s' }}
+              style={{ textWrap: 'balance', animationDelay: '1.2s' }}
               className="opacity-0 animate-spring-pop text-zinc-200 text-[11px] sm:text-base md:text-lg max-w-[21.5rem] sm:max-w-[46rem] mx-auto leading-relaxed mb-6 sm:mb-9 font-light space-y-2.5 sm:space-y-3 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]"
             >
               <p>
@@ -617,7 +507,7 @@
               </p>
             </div>
 
-            <div style={{ animationDelay: '1.5s' }} className="opacity-0 animate-spring-pop">
+            <div style={{ animationDelay: '1.45s' }} className="opacity-0 animate-spring-pop">
               <button
                 type="button"
                 onClick={() => onNavigate('catalog')}
@@ -632,7 +522,7 @@
     };
 
     const ProductCard = ({ product, index, onOpen, onImgError }) => {
-      const { ref, visible } = useScrollReveal((index % 4) * 90);
+      const { ref, visible } = useScrollReveal((index % 2) * 70);
 
       return (
         <div
@@ -655,6 +545,7 @@
               <img
                 src={product.img}
                 alt={product.title}
+                loading="lazy"
                 onError={(e) => onImgError(e, product.id)}
                 className="w-full h-full object-cover rounded-lg sm:rounded-xl transition-transform duration-500 ease-out group-hover:scale-110"
               />
@@ -795,11 +686,8 @@
       };
 
       return (
-        <div className="flex-1 w-full pb-6 sm:py-24 relative">
-          {/* Cinta cinética en movimiento */}
-          <KineticMarquee />
-
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 pb-24 sm:pb-0">
+        <div className="flex-1 w-full py-6 sm:py-24 px-4 sm:px-6 relative">
+          <div className="max-w-7xl mx-auto relative z-10 pb-24 sm:pb-0">
             <div className="text-center mb-6 sm:mb-10">
               <h1 className="font-anton text-white text-2xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-tight">
                 <FlickerText text="ELEVA TU ESTILO CON LO QUE " startDelay={0.05} step={0.02} />
@@ -853,7 +741,7 @@
 
           {selectedProduct && (
             <div
-              className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm"
+              className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-sm"
               onClick={closeProductModal}
             >
               <div
@@ -1038,7 +926,7 @@
       const [primaryIdx, setPrimaryIdx] = useState(0);
       const [hoverIdx, setHoverIdx] = useState(0);
       const [hoverReady, setHoverReady] = useState(false);
-      const { ref, visible } = useScrollReveal(index * 110);
+      const { ref, visible } = useScrollReveal(index * 90);
 
       const prefixes = member.prefixes || [member.filePrefix];
       const primaryCandidates = useMemo(() => buildMemberCandidates(prefixes, 1, primaryRepoUrl), [primaryRepoUrl, member.id]);
@@ -1066,6 +954,7 @@
                       key={`p-${primaryCandidates[primaryIdx]}`}
                       src={primaryCandidates[primaryIdx]}
                       alt={member.name}
+                      loading="lazy"
                       onError={() => {
                         if (primaryIdx + 1 < primaryCandidates.length) setPrimaryIdx((prev) => prev + 1);
                       }}
@@ -1077,6 +966,7 @@
                       key={`h-${hoverCandidates[hoverIdx]}`}
                       src={hoverCandidates[hoverIdx]}
                       alt={`${member.name} secundario`}
+                      loading="lazy"
                       onLoad={() => setHoverReady(true)}
                       onError={() => {
                         setHoverReady(false);
@@ -1372,7 +1262,6 @@
 
     const App = () => {
       const [activeTab, setActiveTab] = useState('home');
-      const [isTransitioning, setIsTransitioning] = useState(false);
       const [repoFiles, setRepoFiles] = useState([]);
       const [repoLogoUrl, setRepoLogoUrl] = useState('');
       const [repoVideoUrl, setRepoVideoUrl] = useState('');
@@ -1414,17 +1303,9 @@
         loadRepoAssets();
       }, []);
 
-      // Cambio de pestaña con cortina de transición Motion Graphics
       const handleNavigate = (tab) => {
-        if (tab === activeTab || isTransitioning) return;
-        setIsTransitioning(true);
-        setTimeout(() => {
-          setActiveTab(tab);
-          window.scrollTo({ top: 0, behavior: 'instant' });
-        }, 270);
-        setTimeout(() => {
-          setIsTransitioning(false);
-        }, 640);
+        setActiveTab(tab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       };
 
       const navItems = [
@@ -1436,17 +1317,6 @@
 
       return (
         <div className={`min-h-[100dvh] bg-black text-white flex flex-col selection:bg-lime-400 selection:text-black ${activeTab === 'home' ? 'h-[100dvh] overflow-hidden' : ''}`}>
-          {/* Cortina de barrido diagonal al cambiar de vista */}
-          {isTransitioning && (
-            <div className="fixed inset-0 z-[200] pointer-events-none overflow-hidden">
-              <div className="animate-scene-wipe w-[130vw] h-full -ml-[15vw] bg-zinc-950 border-x-4 border-lime-400 shadow-[0_0_50px_rgba(163,230,53,0.6)] flex items-center justify-center">
-                <span className="font-anton text-lime-400 text-2xl sm:text-4xl tracking-[0.35em] uppercase opacity-90">
-                  FE &amp; FLOW
-                </span>
-              </div>
-            </div>
-          )}
-
           <header className={`sm:hidden w-full flex justify-center items-center z-40 ${activeTab === 'home' ? 'absolute top-0 left-0 right-0 pt-12 pb-2 bg-transparent' : 'sticky top-0 pt-7 pb-3 bg-black/85 backdrop-blur-md border-b border-zinc-900'}`}>
             <BrandLogo repoLogoUrl={repoLogoUrl} repoLoaded={repoLoaded} className="h-20 w-auto drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]" onClick={() => handleNavigate('home')} />
           </header>
