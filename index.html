@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fe &amp; Flow — Viste la Eternidad</title>
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="https://raw.githubusercontent.com/contactofeyflow-ship-it/feyflow/main/MARCA-WEB.png" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="https://raw.githubusercontent.com/contactofeyflow-ship-it/feyflow/main/MARCA-WEB.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
@@ -653,7 +655,7 @@
 
       const closeProductModal = () => setSelectedProduct(null);
 
-      // Transición Cubo 3D / Monolito fija
+      // Transición Cubo 3D / Monolito
       const switchCollectionView = (targetCollection) => {
         if (transitionPhase !== 'idle') return;
 
@@ -892,7 +894,7 @@
           : '';
 
       return (
-        <div className="flex-1 w-full py-6 sm:py-24 px-4 sm:px-6 relative overflow-hidden">
+        <div className="flex-1 w-full pt-2 pb-6 sm:py-24 px-4 sm:px-6 relative overflow-hidden">
           {activeCollection && (
             <div className="absolute top-0 inset-x-0 h-[380px] bg-[radial-gradient(ellipse_at_top,rgba(163,230,53,0.1)_0%,transparent_70%)] pointer-events-none z-0" />
           )}
@@ -1411,7 +1413,7 @@
       }, [repoFiles]);
 
       return (
-        <section className="flex-1 w-full py-8 sm:py-24 px-4 sm:px-6">
+        <section className="flex-1 w-full pt-2 pb-8 sm:py-24 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto pb-24 sm:pb-0">
             <div className="text-center mb-10 sm:mb-14">
               <h1 className="font-anton text-white text-4xl sm:text-6xl uppercase tracking-wide">
@@ -1480,7 +1482,7 @@
       };
 
       return (
-        <section className="flex-1 w-full py-8 sm:py-24 px-4 sm:px-6">
+        <section className="flex-1 w-full pt-2 pb-8 sm:py-24 px-4 sm:px-6">
           <div className="max-w-2xl mx-auto pb-24 sm:pb-0">
             <div className="text-center mb-8 sm:mb-12">
               <h1 className="font-anton text-white text-4xl sm:text-6xl uppercase tracking-tight mb-3">
@@ -1609,6 +1611,15 @@
       const [repoVideoCdnUrl, setRepoVideoCdnUrl] = useState('');
       const [repoLoaded, setRepoLoaded] = useState(false);
 
+      // Actualiza dinámicamente el favicon del navegador con el logo del repositorio
+      useEffect(() => {
+        if (!repoLogoUrl) return;
+        const faviconEl = document.getElementById('dynamic-favicon');
+        const appleIconEl = document.getElementById('dynamic-apple-icon');
+        if (faviconEl) faviconEl.href = repoLogoUrl;
+        if (appleIconEl) appleIconEl.href = repoLogoUrl;
+      }, [repoLogoUrl]);
+
       useEffect(() => {
         const normalize = (str) => str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         const buildRawUrl = (branch, filePath) =>
@@ -1621,7 +1632,7 @@
           const logoMatch = blobs.find((f) => {
             if (!/\.(png|svg|webp|jpe?g)$/i.test(f.path)) return false;
             const n = normalize(f.path);
-            return (n.includes('logo') || n.includes('feyflow')) && !n.includes('fondo') && !n.includes('coleccion') && !n.includes('drop');
+            return (n.includes('logo') || n.includes('feyflow') || n.includes('marca')) && !n.includes('fondo') && !n.includes('coleccion') && !n.includes('drop');
           });
           if (logoMatch) setRepoLogoUrl(logoMatch.rawUrl);
 
@@ -1668,7 +1679,8 @@
 
       return (
         <div className={`min-h-[100dvh] bg-black text-white flex flex-col selection:bg-lime-400 selection:text-black ${activeTab === 'home' ? 'h-[100dvh] overflow-hidden' : ''}`}>
-          <header className={`sm:hidden w-full flex justify-center items-center z-40 ${activeTab === 'home' ? 'absolute top-0 left-0 right-0 pt-12 pb-2 bg-transparent' : 'sticky top-0 pt-7 pb-3 bg-black/85 backdrop-blur-md border-b border-zinc-900'}`}>
+          {/* En móvil: en Inicio va sobre el video (absolute); en el resto fluye con el scroll (relative) */}
+          <header className={`sm:hidden w-full flex justify-center items-center z-40 ${activeTab === 'home' ? 'absolute top-0 left-0 right-0 pt-12 pb-2 bg-transparent' : 'relative pt-7 pb-3 bg-transparent'}`}>
             <BrandLogo repoLogoUrl={repoLogoUrl} repoLoaded={repoLoaded} className="h-20 w-auto drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]" onClick={() => handleNavigate('home')} />
           </header>
 
