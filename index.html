@@ -360,20 +360,31 @@
     };
 
     const Home = ({ onNavigate, videoUrl }) => {
-      const [videoSrc, setVideoSrc] = useState(
-        videoUrl || `${IMG_BASE}/${encodeURIComponent('reel lanzamiento(1).mp4')}`
-      );
+      const videoRef = useRef(null);
+      const defaultVideoUrl = `${IMG_BASE}/${encodeURIComponent('Reel Lanzamiento(1).mp4')}`;
+      const [videoSrc, setVideoSrc] = useState(videoUrl || defaultVideoUrl);
 
       useEffect(() => {
         if (videoUrl) setVideoSrc(videoUrl);
       }, [videoUrl]);
 
+      useEffect(() => {
+        const videoEl = videoRef.current;
+        if (!videoEl) return;
+        videoEl.muted = true;
+        const playPromise = videoEl.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {});
+        }
+      }, [videoSrc]);
+
       const handleVideoError = (e) => {
         const fallbacks = [
-          `${IMG_BASE}/reel%20lanzamiento(1).mp4`,
-          `${IMG_BASE}/reel%20lanzamiento%20(1).mp4`,
-          `${IMG_BASE}/reel-lanzamiento(1).mp4`,
-          `${IMG_BASE}/reel%20lanzamiento(1).mov`
+          `${IMG_BASE}/${encodeURIComponent('reel lanzamiento(1).mp4')}`,
+          `${IMG_BASE}/${encodeURIComponent('Reel Lanzamiento (1).mp4')}`,
+          `${IMG_BASE}/${encodeURIComponent('reel lanzamiento (1).mp4')}`,
+          `${IMG_BASE}/Reel-Lanzamiento(1).mp4`,
+          `${IMG_BASE}/${encodeURIComponent('Reel Lanzamiento(1).mov')}`
         ];
         const idx = parseInt(e.currentTarget.dataset.fallbackIdx || '0', 10);
         if (idx < fallbacks.length) {
@@ -383,27 +394,31 @@
       };
 
       return (
-        <section className="relative flex-1 w-full min-h-[100dvh] flex items-center justify-center overflow-hidden px-5 sm:px-8">
+        <section className="relative flex-1 w-full min-h-[100dvh] flex items-center justify-center overflow-hidden px-5 sm:px-8 bg-black">
           <video
+            ref={videoRef}
             key={videoSrc}
             src={videoSrc}
             autoPlay
             loop
             muted
             playsInline
+            preload="auto"
             onError={handleVideoError}
             className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
           />
+          {/* Capas oscuras para asegurar alto contraste del texto */}
           <div className="absolute inset-0 bg-black/75 z-10 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/70 z-10 pointer-events-none" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(163,230,53,0.1)_0%,transparent_65%)] z-10 pointer-events-none" />
 
           <div className="relative z-20 max-w-5xl mx-auto text-center flex flex-col items-center pt-16 pb-20 sm:py-0">
-            <p className="font-anton text-lime-400 tracking-[0.22em] text-xs sm:text-xl md:text-2xl mb-2.5 sm:mb-4 uppercase">
+            <p className="font-anton text-lime-400 tracking-[0.22em] text-xs sm:text-xl md:text-2xl mb-2.5 sm:mb-4 uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
               <RevealLine delay={0.08}>ÚNETE AL MOVIMIENTO Y</RevealLine>
             </p>
 
             {/* Versión móvil */}
-            <h1 className="sm:hidden w-full max-w-[24rem] mx-auto font-anton text-white text-[4.55rem] leading-[1.03] tracking-tight uppercase text-center mb-4 drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
+            <h1 className="sm:hidden w-full max-w-[24rem] mx-auto font-anton text-white text-[4.55rem] leading-[1.03] tracking-tight uppercase text-center mb-4 drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
               <span className="block text-center">
                 <RevealLine delay={0.22}>VISTE LA</RevealLine>
               </span>
@@ -413,7 +428,7 @@
             </h1>
 
             {/* Versión escritorio */}
-            <h1 className="hidden sm:block font-anton text-white text-6xl md:text-7xl lg:text-8xl leading-none tracking-tight uppercase mb-6 drop-shadow-[0_4px_30px_rgba(0,0,0,0.9)]">
+            <h1 className="hidden sm:block font-anton text-white text-6xl md:text-7xl lg:text-8xl leading-none tracking-tight uppercase mb-6 drop-shadow-[0_4px_30px_rgba(0,0,0,0.95)]">
               <RevealLine delay={0.22}>VISTE LA&nbsp;</RevealLine>
               <span className="text-lime-400">
                 <RevealLine delay={0.36}>ETERNIDAD</RevealLine>
@@ -422,7 +437,7 @@
 
             <div
               style={{ textWrap: 'balance', animationDelay: '0.52s' }}
-              className="animate-cinematic-focus text-zinc-200 text-[11px] sm:text-base md:text-lg max-w-[21.5rem] sm:max-w-[46rem] mx-auto leading-relaxed mb-6 sm:mb-9 font-light space-y-2.5 sm:space-y-3 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]"
+              className="animate-cinematic-focus text-zinc-100 text-[11px] sm:text-base md:text-lg max-w-[21.5rem] sm:max-w-[46rem] mx-auto leading-relaxed mb-6 sm:mb-9 font-light space-y-2.5 sm:space-y-3 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]"
             >
               <p>
                 El flow se lleva en la sangre; la fe, en el corazón. Nacimos con la visión de expandir el Reino de Dios más allá de las cuatro paredes de una iglesia. Cada textura, cada fit y cada diseño está pensado para que tu ropa hable{' '}
@@ -1208,7 +1223,9 @@
           });
           if (logoMatch) setRepoLogoUrl(logoMatch.rawUrl);
 
-          const videoMatch = blobs.find((f) => /\.(mp4|mov|webm)$/i.test(f.path) && (normalize(f.path).includes('reel') || normalize(f.path).includes('lanzamiento')));
+          const videoMatch =
+            blobs.find((f) => f.path.split('/').pop() === 'Reel Lanzamiento(1).mp4') ||
+            blobs.find((f) => /\.(mp4|mov|webm)$/i.test(f.path) && (normalize(f.path).includes('reel') || normalize(f.path).includes('lanzamiento')));
           if (videoMatch) setRepoVideoUrl(videoMatch.rawUrl);
         };
 
