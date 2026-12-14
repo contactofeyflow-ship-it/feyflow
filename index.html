@@ -371,13 +371,12 @@
       const [candidateIdx, setCandidateIdx] = useState(0);
 
       const videoCandidates = useMemo(() => {
+        const targetFile = encodeURIComponent('REEL-LANZAMIENTO-BAJO PESO.mp4');
         const list = [
-          `${CDN_BASE}/Reel-Lanzamiento.mp4`,
-          `${IMG_BASE}/Reel-Lanzamiento.mp4`,
+          `${CDN_BASE}/${targetFile}`,
+          `${IMG_BASE}/${targetFile}`,
           videoCdnUrl,
-          videoUrl,
-          `${CDN_BASE}/reel-lanzamiento.mp4`,
-          `${IMG_BASE}/reel-lanzamiento.mp4`
+          videoUrl
         ].filter(Boolean);
         return [...new Set(list)];
       }, [videoUrl, videoCdnUrl]);
@@ -1245,7 +1244,7 @@
           if (logoMatch) setRepoLogoUrl(logoMatch.rawUrl);
 
           const videoMatch =
-            blobs.find((f) => f.path.split('/').pop() === 'Reel-Lanzamiento.mp4') ||
+            blobs.find((f) => f.path.split('/').pop() === 'REEL-LANZAMIENTO-BAJO PESO.mp4') ||
             blobs.find((f) => /\.(mp4|mov|webm)$/i.test(f.path) && (normalize(f.path).includes('reel') || normalize(f.path).includes('lanzamiento'))) ||
             blobs.find((f) => /\.(mp4|mov|webm)$/i.test(f.path));
 
