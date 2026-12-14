@@ -135,8 +135,9 @@
   <script type="text/babel">
     const { useState, useEffect, useMemo, useRef } = React;
 
-    // Base URL conectada directamente al repositorio de GitHub
+    // Base URL conectada directamente al repositorio de GitHub y CDN para video
     const IMG_BASE = 'https://raw.githubusercontent.com/contactofeyflow-ship-it/feyflow/main';
+    const CDN_BASE = 'https://cdn.jsdelivr.net/gh/contactofeyflow-ship-it/feyflow@main';
     // Número de WhatsApp de Fe & Flow Chile configurado
     const WHATSAPP_PHONE = '56945394025';
     // Correo de destino del formulario de contacto
@@ -359,54 +360,75 @@
       );
     };
 
-    const Home = ({ onNavigate, videoUrl }) => {
+    const encodeGitPath = (filePath) =>
+      filePath
+        .split('/')
+        .map((seg) => encodeURIComponent(seg).replace(/\(/g, '%28').replace(/\)/g, '%29'))
+        .join('/');
+
+    const Home = ({ onNavigate, videoUrl, videoCdnUrl }) => {
       const videoRef = useRef(null);
-      const defaultVideoUrl = `${IMG_BASE}/${encodeURIComponent('Reel Lanzamiento(1).mp4')}`;
-      const [videoSrc, setVideoSrc] = useState(videoUrl || defaultVideoUrl);
+      const [candidateIdx, setCandidateIdx] = useState(0);
+
+      const videoCandidates = useMemo(() => {
+        const list = [
+          videoCdnUrl,
+          videoUrl,
+          `${CDN_BASE}/reel-lanzamiento.mp4`,
+          `${IMG_BASE}/reel-lanzamiento.mp4`,
+          `${CDN_BASE}/${encodeGitPath('Reel Lanzamiento(1).mp4')}`,
+          `${IMG_BASE}/${encodeGitPath('Reel Lanzamiento(1).mp4')}`,
+          `${CDN_BASE}/${encodeGitPath('reel lanzamiento(1).mp4')}`,
+          `${IMG_BASE}/${encodeGitPath('reel lanzamiento(1).mp4')}`,
+          `${CDN_BASE}/${encodeGitPath('Reel Lanzamiento (1).mp4')}`,
+          `${IMG_BASE}/${encodeGitPath('Reel Lanzamiento (1).mp4')}`
+        ].filter(Boolean);
+        return [...new Set(list)];
+      }, [videoUrl, videoCdnUrl]);
 
       useEffect(() => {
-        if (videoUrl) setVideoSrc(videoUrl);
-      }, [videoUrl]);
+        setCandidateIdx(0);
+      }, [videoUrl, videoCdnUrl]);
+
+      const currentVideoSrc = videoCandidates[candidateIdx] || '';
 
       useEffect(() => {
         const videoEl = videoRef.current;
-        if (!videoEl) return;
+        if (!videoEl || !currentVideoSrc) return;
         videoEl.muted = true;
+        videoEl.defaultMuted = true;
         const playPromise = videoEl.play();
         if (playPromise !== undefined) {
           playPromise.catch(() => {});
         }
-      }, [videoSrc]);
+      }, [currentVideoSrc]);
 
-      const handleVideoError = (e) => {
-        const fallbacks = [
-          `${IMG_BASE}/${encodeURIComponent('reel lanzamiento(1).mp4')}`,
-          `${IMG_BASE}/${encodeURIComponent('Reel Lanzamiento (1).mp4')}`,
-          `${IMG_BASE}/${encodeURIComponent('reel lanzamiento (1).mp4')}`,
-          `${IMG_BASE}/Reel-Lanzamiento(1).mp4`,
-          `${IMG_BASE}/${encodeURIComponent('Reel Lanzamiento(1).mov')}`
-        ];
-        const idx = parseInt(e.currentTarget.dataset.fallbackIdx || '0', 10);
-        if (idx < fallbacks.length) {
-          e.currentTarget.dataset.fallbackIdx = String(idx + 1);
-          setVideoSrc(fallbacks[idx]);
+      const handleVideoError = () => {
+        if (candidateIdx + 1 < videoCandidates.length) {
+          setCandidateIdx((prev) => prev + 1);
         }
       };
 
       return (
         <section className="relative flex-1 w-full min-h-[100dvh] flex items-center justify-center overflow-hidden px-5 sm:px-8 bg-black">
-          <video
-            ref={videoRef}
-            key={videoSrc}
-            src={videoSrc}
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
-            onError={handleVideoError}
-            className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
-          />
+          {currentVideoSrc && (
+            <video
+              ref={videoRef}
+              key={currentVideoSrc}
+              src={currentVideoSrc}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              onLoadedData={(e) => {
+                e.currentTarget.muted = true;
+                e.currentTarget.play().catch(() => {});
+              }}
+              onError={handleVideoError}
+              className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
+            />
+          )}
           {/* Capas oscuras para asegurar alto contraste del texto */}
           <div className="absolute inset-0 bg-black/75 z-10 pointer-events-none" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/70 z-10 pointer-events-none" />
@@ -1207,14 +1229,17 @@
       const [repoFiles, setRepoFiles] = useState([]);
       const [repoLogoUrl, setRepoLogoUrl] = useState('');
       const [repoVideoUrl, setRepoVideoUrl] = useState('');
+      const [repoVideoCdnUrl, setRepoVideoCdnUrl] = useState('');
       const [repoLoaded, setRepoLoaded] = useState(false);
 
       useEffect(() => {
         const normalize = (str) => str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         const buildRawUrl = (branch, filePath) =>
-          `https://raw.githubusercontent.com/contactofeyflow-ship-it/feyflow/${branch}/${filePath.split('/').map(encodeURIComponent).join('/')}`;
+          `https://raw.githubusercontent.com/contactofeyflow-ship-it/feyflow/${branch}/${encodeGitPath(filePath)}`;
+        const buildCdnUrl = (branch, filePath) =>
+          `https://cdn.jsdelivr.net/gh/contactofeyflow-ship-it/feyflow@${branch}/${encodeGitPath(filePath)}`;
 
-        const applyBlobs = (blobs) => {
+        const applyBlobs = (branch, blobs) => {
           setRepoFiles(blobs);
           const logoMatch = blobs.find((f) => {
             if (!/\.(png|svg|webp|jpe?g)$/i.test(f.path)) return false;
@@ -1225,8 +1250,13 @@
 
           const videoMatch =
             blobs.find((f) => f.path.split('/').pop() === 'Reel Lanzamiento(1).mp4') ||
-            blobs.find((f) => /\.(mp4|mov|webm)$/i.test(f.path) && (normalize(f.path).includes('reel') || normalize(f.path).includes('lanzamiento')));
-          if (videoMatch) setRepoVideoUrl(videoMatch.rawUrl);
+            blobs.find((f) => /\.(mp4|mov|webm)$/i.test(f.path) && (normalize(f.path).includes('reel') || normalize(f.path).includes('lanzamiento'))) ||
+            blobs.find((f) => /\.(mp4|mov|webm)$/i.test(f.path));
+
+          if (videoMatch) {
+            setRepoVideoUrl(videoMatch.rawUrl);
+            setRepoVideoCdnUrl(buildCdnUrl(branch, videoMatch.path));
+          }
         };
 
         const loadRepoAssets = async () => {
@@ -1237,7 +1267,7 @@
               const data = await res.json();
               if (!Array.isArray(data.tree)) continue;
               const blobs = data.tree.filter((item) => item.type === 'blob').map((item) => ({ path: item.path, rawUrl: buildRawUrl(branch, item.path) }));
-              applyBlobs(blobs);
+              applyBlobs(branch, blobs);
               break;
             } catch (e) {}
           }
@@ -1292,7 +1322,7 @@
           </header>
 
           <main className={`flex-1 flex flex-col ${activeTab !== 'home' ? 'sm:pt-20' : ''}`}>
-            {activeTab === 'home' && <Home onNavigate={handleNavigate} videoUrl={repoVideoUrl} />}
+            {activeTab === 'home' && <Home onNavigate={handleNavigate} videoUrl={repoVideoUrl} videoCdnUrl={repoVideoCdnUrl} />}
             {activeTab === 'catalog' && <Catalog repoFiles={repoFiles} />}
             {activeTab === 'about' && <About repoFiles={repoFiles} repoLoaded={repoLoaded} />}
             {activeTab === 'contact' && <Contact />}
