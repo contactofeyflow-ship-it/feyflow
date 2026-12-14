@@ -539,8 +539,10 @@
       const dropIds = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'];
       const [bannerBg, setBannerBg] = useState(`${IMG_BASE}/${encodeURIComponent('FONDO-CARD-COLECCIÓN_2.jpg')}`);
       const [bannerDesign, setBannerDesign] = useState(`${IMG_BASE}/${encodeURIComponent('DISEÑO-CARD-COLECCIÓN_2.png')}`);
+      const [bannerDesign2, setBannerDesign2] = useState(`${IMG_BASE}/${encodeURIComponent('DISEÑO-COLECCIÓN-2.png')}`);
       const [bgLoaded, setBgLoaded] = useState(true);
       const [designLoaded, setDesignLoaded] = useState(true);
+      const [design2Loaded, setDesign2Loaded] = useState(true);
       const [productImages, setProductImages] = useState(() =>
         Object.fromEntries(dropIds.map((id) => [id, `${IMG_BASE}/DROP-${id}.jpg`]))
       );
@@ -588,11 +590,22 @@
 
         const designFile = imageFiles.find((f) => {
           const n = normalize(f.path);
-          return (n.includes('diseno') && n.includes('coleccion')) || n.includes('nueva vida') || n.includes('nueva-vida') || n.includes('nuevavida');
+          return (n.includes('diseno') && n.includes('card') && n.includes('coleccion')) || n.includes('nueva vida') || n.includes('nueva-vida') || n.includes('nuevavida');
         });
         if (designFile) {
           setBannerDesign(designFile.rawUrl);
           setDesignLoaded(true);
+        }
+
+        const design2File =
+          imageFiles.find((f) => f.path.split('/').pop() === 'DISEÑO-COLECCIÓN-2.png') ||
+          imageFiles.find((f) => {
+            const n = normalize(f.path);
+            return (n.includes('diseno') && n.includes('coleccion') && !n.includes('card') && n.includes('2')) || n.includes('gloria');
+          });
+        if (design2File) {
+          setBannerDesign2(design2File.rawUrl);
+          setDesign2Loaded(true);
         }
 
         const resolvedDrops = {};
@@ -649,6 +662,25 @@
         window.open(`${baseUrl}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
       };
 
+      const collections = [
+        {
+          id: 'col-1',
+          subtitle: '"NUEVA VIDA 01"',
+          img: bannerDesign,
+          loaded: designLoaded,
+          onError: () => setDesignLoaded(false),
+          alt: 'Colección Nueva Vida 01'
+        },
+        {
+          id: 'col-2',
+          subtitle: '"GLORIA Y CENIZAS"',
+          img: bannerDesign2,
+          loaded: design2Loaded,
+          onError: () => setDesign2Loaded(false),
+          alt: 'Colección Gloria y Cenizas'
+        }
+      ];
+
       return (
         <div className="flex-1 w-full py-6 sm:py-24 px-4 sm:px-6 relative">
           <div className="max-w-7xl mx-auto relative z-10 pb-24 sm:pb-0">
@@ -661,33 +693,38 @@
               </h1>
             </div>
 
-            <div style={{ animationDelay: '0.28s' }} className="max-w-4xl mx-auto mb-8 sm:mb-14 animate-cinematic-focus">
-              <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-zinc-700/60 shadow-2xl bg-gradient-to-r from-zinc-400 via-zinc-200 to-zinc-100">
-                {bgLoaded && (
-                  <img src={bannerBg} alt="" onError={() => setBgLoaded(false)} className="absolute inset-0 w-full h-full object-cover z-0" />
-                )}
-                <div className="relative z-10 flex flex-row items-center justify-between px-4 sm:px-10 py-2.5 sm:py-6 gap-2 sm:gap-6 min-h-[125px] sm:min-h-[210px]">
-                  <div className="w-[44%] sm:w-[45%] flex flex-col justify-center text-left select-none">
-                    <h1 className="font-anton text-zinc-800 text-3xl sm:text-5xl md:text-6xl tracking-tight leading-none uppercase drop-shadow-sm">
-                      COLECCIÓN
-                    </h1>
-                    <p className="text-zinc-700 font-semibold tracking-[0.14em] text-xs sm:text-lg md:text-xl mt-1.5 sm:mt-2 uppercase">
-                      &ldquo;NUEVA VIDA 01&rdquo;
-                    </p>
-                  </div>
+            <div style={{ animationDelay: '0.28s' }} className="max-w-6xl mx-auto mb-8 sm:mb-14 animate-cinematic-focus grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+              {collections.map((col) => (
+                <div
+                  key={col.id}
+                  className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-zinc-700/60 shadow-2xl bg-gradient-to-r from-zinc-400 via-zinc-200 to-zinc-100"
+                >
+                  {bgLoaded && (
+                    <img src={bannerBg} alt="" onError={() => setBgLoaded(false)} className="absolute inset-0 w-full h-full object-cover z-0" />
+                  )}
+                  <div className="relative z-10 flex flex-row items-center justify-between px-4 sm:px-8 py-2.5 sm:py-6 gap-2 sm:gap-4 min-h-[125px] sm:min-h-[210px]">
+                    <div className="w-[44%] sm:w-[45%] flex flex-col justify-center text-left select-none">
+                      <h1 className="font-anton text-zinc-800 text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-none uppercase drop-shadow-sm">
+                        COLECCIÓN
+                      </h1>
+                      <p className="text-zinc-700 font-semibold tracking-[0.14em] text-xs sm:text-base lg:text-lg mt-1.5 sm:mt-2 uppercase">
+                        {col.subtitle}
+                      </p>
+                    </div>
 
-                  <div className="w-[56%] sm:w-[55%] flex items-center justify-end overflow-hidden">
-                    {designLoaded && (
-                      <img
-                        src={bannerDesign}
-                        alt="Colección Nueva Vida 01"
-                        onError={() => setDesignLoaded(false)}
-                        className="w-full max-h-[155px] sm:max-h-[185px] object-contain rounded-xl drop-shadow-md animate-slow-breath"
-                      />
-                    )}
+                    <div className="w-[56%] sm:w-[55%] flex items-center justify-end overflow-hidden">
+                      {col.loaded && (
+                        <img
+                          src={col.img}
+                          alt={col.alt}
+                          onError={col.onError}
+                          className="w-full max-h-[155px] sm:max-h-[185px] object-contain rounded-xl drop-shadow-md animate-slow-breath"
+                        />
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
+              ))}
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
