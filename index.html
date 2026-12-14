@@ -363,7 +363,7 @@
     const encodeGitPath = (filePath) =>
       filePath
         .split('/')
-        .map((seg) => encodeURIComponent(seg).replace(/\(/g, '%28').replace(/\)/g, '%29'))
+        .map((seg) => encodeURIComponent(seg))
         .join('/');
 
     const Home = ({ onNavigate, videoUrl, videoCdnUrl }) => {
@@ -372,16 +372,12 @@
 
       const videoCandidates = useMemo(() => {
         const list = [
+          `${CDN_BASE}/Reel-Lanzamiento.mp4`,
+          `${IMG_BASE}/Reel-Lanzamiento.mp4`,
           videoCdnUrl,
           videoUrl,
           `${CDN_BASE}/reel-lanzamiento.mp4`,
-          `${IMG_BASE}/reel-lanzamiento.mp4`,
-          `${CDN_BASE}/${encodeGitPath('Reel Lanzamiento(1).mp4')}`,
-          `${IMG_BASE}/${encodeGitPath('Reel Lanzamiento(1).mp4')}`,
-          `${CDN_BASE}/${encodeGitPath('reel lanzamiento(1).mp4')}`,
-          `${IMG_BASE}/${encodeGitPath('reel lanzamiento(1).mp4')}`,
-          `${CDN_BASE}/${encodeGitPath('Reel Lanzamiento (1).mp4')}`,
-          `${IMG_BASE}/${encodeGitPath('Reel Lanzamiento (1).mp4')}`
+          `${IMG_BASE}/reel-lanzamiento.mp4`
         ].filter(Boolean);
         return [...new Set(list)];
       }, [videoUrl, videoCdnUrl]);
@@ -1249,7 +1245,7 @@
           if (logoMatch) setRepoLogoUrl(logoMatch.rawUrl);
 
           const videoMatch =
-            blobs.find((f) => f.path.split('/').pop() === 'Reel Lanzamiento(1).mp4') ||
+            blobs.find((f) => f.path.split('/').pop() === 'Reel-Lanzamiento.mp4') ||
             blobs.find((f) => /\.(mp4|mov|webm)$/i.test(f.path) && (normalize(f.path).includes('reel') || normalize(f.path).includes('lanzamiento'))) ||
             blobs.find((f) => /\.(mp4|mov|webm)$/i.test(f.path));
 
