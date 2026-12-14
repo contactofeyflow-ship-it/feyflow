@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fe &amp; Flow — Viste la Eternidad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    .font-anton {
+      font-family: 'Anton', sans-serif;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #000;
+      color: #fff;
+      margin: 0;
+    }
+    @keyframes letterFlicker {
+      0% {
+        opacity: 0;
+        filter: brightness(2.2);
+        transform: translateY(4px);
+      }
+      25% {
+        opacity: 1;
+      }
+      45% {
+        opacity: 0.15;
+      }
+      70% {
+        opacity: 1;
+        filter: brightness(1.5);
+      }
+      85% {
+        opacity: 0.55;
+      }
+      100% {
+        opacity: 1;
+        filter: brightness(1);
+        transform: translateY(0);
+      }
+    }
+    .animate-letter-flicker {
+      opacity: 0;
+      animation: letterFlicker 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // Base URL conectada directamente al repositorio de GitHub
+    const IMG_BASE = 'https://raw.githubusercontent.com/contactofeyflow-ship-it/feyflow/main';
+    // Número de WhatsApp de Fe & Flow Chile configurado
+    const WHATSAPP_PHONE = '56945394025';
+
+    const Icons = {
+      Home: ({ className = 'w-5 h-5' }) => (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+      ),
+      Tag: ({ className = 'w-5 h-5' }) => (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+          <line x1="7" y1="7" x2="7.01" y2="7" />
+        </svg>
+      ),
+      Users: ({ className = 'w-5 h-5' }) => (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      ),
+      Mail: ({ className = 'w-5 h-5' }) => (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+          <polyline points="22,6 12,13 2,6" />
+        </svg>
+      ),
+      Eye: ({ className = 'w-4 h-4' }) => (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      ),
+      X: ({ className = 'w-5 h-5' }) => (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      ),
+      MessageCircle: ({ className = 'w-5 h-5' }) => (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+        </svg>
+      ),
+      Instagram: ({ className = 'w-5 h-5' }) => (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+        </svg>
+      ),
+      Send: ({ className = 'w-5 h-5' }) => (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          <line x1="22" y1="2" x2="11" y2="13" />
+          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+        </svg>
+      )
+    };
+
+    const GarmentIcon = ({ type, className = 'w-11 h-11' }) => {
+      switch (type) {
+        case 'polo':
+          return (
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
+              <path d="M23 13 C26 17, 38 17, 41 13" />
+              <path d="M25 15.5 C28 18.5, 36 18.5, 39 15.5" />
+              <path d="M23 13 L12 18 L7 47 L14 49 L18 27 L18 52 L46 52 L46 27 L50 49 L57 47 L52 18 L41 13" />
+              <line x1="18" y1="48" x2="46" y2="48" />
+              <line x1="7.5" y1="44" x2="14.5" y2="46" />
+              <line x1="56.5" y1="44" x2="49.5" y2="46" />
+            </svg>
+          );
+        case 'hoodie':
+          return (
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
+              <path d="M21 15 C21 6.5, 43 6.5, 43 15 C39 18, 25 18, 21 15 Z" />
+              <path d="M25 14 C27 9.5, 37 9.5, 39 14" />
+              <line x1="28.5" y1="17" x2="28.5" y2="24" />
+              <line x1="35.5" y1="17" x2="35.5" y2="24" />
+              <path d="M21 15 L12 20 L7 47 L14 49 L18 28 L18 54 L46 54 L46 28 L50 49 L57 47 L52 20 L43 15" />
+              <path d="M22 40 L25.5 34.5 L38.5 34.5 L42 40 L42 50 L22 50 Z" />
+              <line x1="18" y1="50" x2="46" y2="50" />
+              <line x1="7.5" y1="44" x2="14.5" y2="46" />
+              <line x1="56.5" y1="44" x2="49.5" y2="46" />
+            </svg>
+          );
+        case 'zip-hoodie':
+          return (
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
+              <path d="M21 15 C21 6.5, 43 6.5, 43 15 C39 18, 25 18, 21 15 Z" />
+              <path d="M25 14 C27 9.5, 37 9.5, 39 14" />
+              <line x1="28.5" y1="17" x2="28.5" y2="23" />
+              <line x1="35.5" y1="17" x2="35.5" y2="23" />
+              <path d="M21 15 L12 20 L7 47 L14 49 L18 28 L18 54 L46 54 L46 28 L50 49 L57 47 L52 20 L43 15" />
+              <line x1="32" y1="17" x2="32" y2="54" />
+              <rect x="30.8" y="21" width="2.4" height="3.5" rx="0.6" />
+              <path d="M22 40 L25 35 L29.5 35 L29.5 50 L22 50 Z" />
+              <path d="M42 40 L39 35 L34.5 35 L34.5 50 L42 50 Z" />
+              <line x1="18" y1="50" x2="46" y2="50" />
+              <line x1="7.5" y1="44" x2="14.5" y2="46" />
+              <line x1="56.5" y1="44" x2="49.5" y2="46" />
+            </svg>
+          );
+        case 'regular-tee':
+          return (
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
+              <path d="M24 13 C27 17, 37 17, 40 13" />
+              <path d="M24 13 L12 18.5 L15.5 29.5 L21 26.5 L21 52 L43 52 L43 26.5 L48.5 29.5 L52 18.5 L40 13" />
+              <line x1="21" y1="49" x2="43" y2="49" />
+            </svg>
+          );
+        case 'oversize-tee':
+          return (
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
+              <path d="M24 13 C27 16.5, 37 16.5, 40 13" />
+              <path d="M24 13 L7 20.5 L11.5 36 L18 33.5 L18 52 L46 52 L46 33.5 L52.5 36 L57 20.5 L40 13" />
+              <line x1="18" y1="16.5" x2="18" y2="33.5" strokeDasharray="2.5 2.5" />
+              <line x1="46" y1="16.5" x2="46" y2="33.5" strokeDasharray="2.5 2.5" />
+              <line x1="18" y1="49" x2="46" y2="49" />
+            </svg>
+          );
+        default:
+          return null;
+      }
+    };
+
+    const GARMENT_OPTIONS = [
+      { id: 'polo', category: 'poleron', categoryLabel: 'Polerón', name: 'Polo', detail: 'Sin capucha, sin cierre y sin bolsillos', price: 23990, priceFormatted: '$23.990' },
+      { id: 'hoodie', category: 'poleron', categoryLabel: 'Polerón', name: 'Hoodie', detail: 'Con capucha, bolsillos y sin cierre', price: 26990, priceFormatted: '$26.990' },
+      { id: 'zip-hoodie', category: 'poleron', categoryLabel: 'Polerón', name: 'Zip Hoodie', detail: 'Con capucha, cierre y bolsillos', price: 29990, priceFormatted: '$29.990' },
+      { id: 'regular-tee', category: 'polera', categoryLabel: 'Polera', name: 'Regular Fit', detail: 'Calce clásico tradicional', price: 17990, priceFormatted: '$17.990' },
+      { id: 'oversize-tee', category: 'polera', categoryLabel: 'Polera', name: 'Oversize Fit', detail: 'Hombro caído y calce holgado', price: 17990, priceFormatted: '$17.990' }
+    ];
+
+    const FlickerText = ({ text, startDelay = 0, step = 0.032, className = '' }) => (
+      <span className={className} aria-label={text}>
+        {text.split('').map((char, idx) => (
+          <span
+            key={idx}
+            className="inline-block animate-letter-flicker"
+            style={{ animationDelay: `${(startDelay + idx * step).toFixed(3)}s` }}
+          >
+            {char === ' ' ? '\u00A0' : char}
+          </span>
+        ))}
+      </span>
+    );
+
+    const BrandLogo = ({ repoLogoUrl, repoLoaded, className = 'h-12 w-auto', onClick }) => {
+      const [fallbackIdx, setFallbackIdx] = useState(0);
+      const candidates = [
+        repoLogoUrl,
+        `${IMG_BASE}/MARCA-WEB.png`,
+        `${IMG_BASE}/LOGO.png`,
+        `${IMG_BASE}/${encodeURIComponent('LOGO-FE-Y-FLOW.png')}`,
+        `${IMG_BASE}/${encodeURIComponent('LOGO FE Y FLOW.png')}`,
+        `${IMG_BASE}/LOGO-BLANCO.png`,
+        `${IMG_BASE}/LOGO_BLANCO.png`,
+        `${IMG_BASE}/logo.png`,
+        `${IMG_BASE}/LOGO.svg`,
+        `${IMG_BASE}/LOGO.webp`
+      ].filter(Boolean);
+
+      useEffect(() => {
+        setFallbackIdx(0);
+      }, [repoLogoUrl]);
+
+      if (!repoLogoUrl && !repoLoaded) {
+        return (
+          <button type="button" onClick={onClick} className="inline-flex items-center cursor-pointer focus:outline-none">
+            <div className={`${className} aspect-[2/1]`} />
+          </button>
+        );
+      }
+
+      const currentSrc = candidates[fallbackIdx] || candidates[0];
+      return (
+        <button type="button" onClick={onClick} className="inline-flex items-center cursor-pointer focus:outline-none">
+          <img
+            key={currentSrc}
+            src={currentSrc}
+            alt="Logo Fe & Flow"
+            onError={() => {
+              if (fallbackIdx + 1 < candidates.length) setFallbackIdx((prev) => prev + 1);
+            }}
+            className={`object-contain ${className}`}
+          />
+        </button>
+      );
+    };
+
+    const Home = ({ onNavigate, videoUrl }) => {
+      const [videoSrc, setVideoSrc] = useState(
+        videoUrl || `${IMG_BASE}/${encodeURIComponent('reel lanzamiento(1).mp4')}`
+      );
+
+      useEffect(() => {
+        if (videoUrl) setVideoSrc(videoUrl);
+      }, [videoUrl]);
+
+      const handleVideoError = (e) => {
+        const fallbacks = [
+          `${IMG_BASE}/reel%20lanzamiento(1).mp4`,
+          `${IMG_BASE}/reel%20lanzamiento%20(1).mp4`,
+          `${IMG_BASE}/reel-lanzamiento(1).mp4`,
+          `${IMG_BASE}/reel%20lanzamiento(1).mov`
+        ];
+        const idx = parseInt(e.currentTarget.dataset.fallbackIdx || '0', 10);
+        if (idx < fallbacks.length) {
+          e.currentTarget.dataset.fallbackIdx = String(idx + 1);
+          setVideoSrc(fallbacks[idx]);
+        }
+      };
+
+      return (
+        <section className="relative flex-1 w-full min-h-[100dvh] flex items-center justify-center overflow-hidden px-5 sm:px-8">
+          <video
+            key={videoSrc}
+            src={videoSrc}
+            autoPlay
+            loop
+            muted
+            playsInline
+            onError={handleVideoError}
+            className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
+          />
+          <div className="absolute inset-0 bg-black/75 z-10 pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(163,230,53,0.08)_0%,transparent_65%)] z-10 pointer-events-none" />
+
+          <div className="relative z-20 max-w-5xl mx-auto text-center flex flex-col items-center pt-16 pb-20 sm:py-0">
+            <p className="font-anton text-lime-400 tracking-[0.22em] text-xs sm:text-xl md:text-2xl mb-2.5 sm:mb-4 uppercase">
+              <FlickerText text="ÚNETE AL MOVIMIENTO Y" startDelay={0.05} step={0.028} />
+            </p>
+
+            <h1 className="sm:hidden w-full max-w-[24rem] mx-auto font-anton text-white text-[4.55rem] leading-[1.03] tracking-tight uppercase text-center mb-4 drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
+              <span className="block text-center">
+                <FlickerText text="VISTE LA" startDelay={0.65} step={0.035} />
+              </span>
+              <span className="block text-lime-400 mt-1 text-center">
+                <FlickerText text="ETERNIDAD" startDelay={0.95} step={0.035} />
+              </span>
+            </h1>
+
+            <h1 className="hidden sm:block font-anton text-white text-6xl md:text-7xl lg:text-8xl leading-none tracking-tight uppercase mb-6 drop-shadow-[0_4px_30px_rgba(0,0,0,0.9)]">
+              <FlickerText text="VISTE LA " startDelay={0.65} step={0.035} />
+              <span className="text-lime-400">
+                <FlickerText text="ETERNIDAD" startDelay={0.95} step={0.035} />
+              </span>
+            </h1>
+
+            <div
+              style={{ textWrap: 'balance' }}
+              className="text-zinc-200 text-[11px] sm:text-base md:text-lg max-w-[21.5rem] sm:max-w-[46rem] mx-auto leading-relaxed mb-6 sm:mb-9 font-light space-y-2.5 sm:space-y-3 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]"
+            >
+              <p>
+                El flow se lleva en la sangre; la fe, en el corazón. Nacimos con la visión de expandir el Reino de Dios más allá de las cuatro paredes de una iglesia. Cada textura, cada fit y cada diseño está pensado para que tu ropa hable{' '}
+                <span className="whitespace-nowrap">antes que tú.</span>
+              </p>
+              <p className="font-normal text-white">
+                No solo traemos tendencia, seguimos un llamado. Llevamos la luz{' '}
+                <span className="whitespace-nowrap">en cada paso.</span>
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('catalog')}
+              className="bg-lime-400 hover:bg-lime-300 text-black font-anton text-base sm:text-xl tracking-wider px-8 sm:px-10 py-3.5 sm:py-4 rounded-full shadow-[0_0_30px_rgba(163,230,53,0.35)] hover:scale-105 transition-all duration-300 cursor-pointer"
+            >
+              EXPLORA NUESTRO CATÁLOGO
+            </button>
+          </div>
+        </section>
+      );
+    };
+
+    const Catalog = ({ repoFiles }) => {
+      const dropIds = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'];
+      const [bannerBg, setBannerBg] = useState(`${IMG_BASE}/${encodeURIComponent('FONDO-CARD-COLECCIÓN_2.jpg')}`);
+      const [bannerDesign, setBannerDesign] = useState(`${IMG_BASE}/${encodeURIComponent('DISEÑO-CARD-COLECCIÓN_2.png')}`);
+      const [bgLoaded, setBgLoaded] = useState(true);
+      const [designLoaded, setDesignLoaded] = useState(true);
+      const [productImages, setProductImages] = useState(() =>
+        Object.fromEntries(dropIds.map((id) => [id, `${IMG_BASE}/DROP-${id}.jpg`]))
+      );
+      const [selectedProduct, setSelectedProduct] = useState(null);
+      const [selectedVariantId, setSelectedVariantId] = useState('polo');
+
+      const openProductModal = (product) => {
+        setSelectedProduct(product);
+        setSelectedVariantId('polo');
+      };
+
+      const closeProductModal = () => setSelectedProduct(null);
+
+      useEffect(() => {
+        const handleKeyDown = (e) => {
+          if (e.key === 'Escape') closeProductModal();
+        };
+        if (selectedProduct) {
+          document.body.style.overflow = 'hidden';
+          window.addEventListener('keydown', handleKeyDown);
+        } else {
+          document.body.style.overflow = '';
+        }
+        return () => {
+          document.body.style.overflow = '';
+          window.removeEventListener('keydown', handleKeyDown);
+        };
+      }, [selectedProduct]);
+
+      useEffect(() => {
+        if (!repoFiles || repoFiles.length === 0) return;
+        const normalize = (str) => str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const imageFiles = repoFiles.filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f.path));
+
+        const bgFile = imageFiles.find((f) => {
+          const n = normalize(f.path);
+          return n.includes('fondo') && n.includes('coleccion');
+        });
+        if (bgFile) {
+          setBannerBg(bgFile.rawUrl);
+          setBgLoaded(true);
+        }
+
+        const designFile = imageFiles.find((f) => {
+          const n = normalize(f.path);
+          return (n.includes('diseno') && n.includes('coleccion')) || n.includes('nueva vida') || n.includes('nueva-vida') || n.includes('nuevavida');
+        });
+        if (designFile) {
+          setBannerDesign(designFile.rawUrl);
+          setDesignLoaded(true);
+        }
+
+        const resolvedDrops = {};
+        dropIds.forEach((id) => {
+          const num = parseInt(id, 10);
+          const match = imageFiles.find((f) => {
+            const base = normalize(f.path.split('/').pop() || '');
+            return new RegExp(`drop[-_\\s]*0?${num}(?!\\d)`, 'i').test(base);
+          });
+          if (match) resolvedDrops[id] = match.rawUrl;
+        });
+
+        if (Object.keys(resolvedDrops).length > 0) {
+          setProductImages((prev) => ({ ...prev, ...resolvedDrops }));
+        }
+      }, [repoFiles]);
+
+      const handleProductImgError = (e, id) => {
+        const fallbacks = [
+          `${IMG_BASE}/DROP-${id}.jpg`,
+          `${IMG_BASE}/DROP-${id}.png`,
+          `${IMG_BASE}/DROP-${id}.jpeg`,
+          `${IMG_BASE}/DROP-${id}.webp`,
+          `${IMG_BASE}/drop-${id}.jpg`
+        ];
+        const idx = parseInt(e.currentTarget.dataset.fallbackIdx || '0', 10);
+        if (idx < fallbacks.length) {
+          e.currentTarget.dataset.fallbackIdx = String(idx + 1);
+          e.currentTarget.src = fallbacks[idx];
+        }
+      };
+
+      const products = [
+        { id: '01', title: 'DROP 01', quote: '"SOLO DIOS SALVA"', price: 'DESDE $17.990', img: productImages['01'] },
+        { id: '02', title: 'DROP 02', quote: '"EFESIOS 6:12"', price: 'DESDE $17.990', img: productImages['02'] },
+        { id: '03', title: 'DROP 03', quote: '"SALVADO X GRACIA"', price: 'DESDE $17.990', img: productImages['03'] },
+        { id: '04', title: 'DROP 04', quote: '"DIOS NUNCA LLEGA TARDE"', price: 'DESDE $17.990', img: productImages['04'] },
+        { id: '05', title: 'DROP 05', quote: '"JESÚS SALVA"', price: 'DESDE $17.990', img: productImages['05'] },
+        { id: '06', title: 'DROP 06', quote: '"VENCIÓ"', price: 'DESDE $17.990', img: productImages['06'] },
+        { id: '07', title: 'DROP 07', quote: '"REY DE REYES"', price: 'DESDE $17.990', img: productImages['07'] },
+        { id: '08', title: 'DROP 08', quote: '"CORAZÓN DE FUEGO"', price: 'DESDE $17.990', img: productImages['08'] },
+        { id: '09', title: 'DROP 09', quote: '"GOD IS GOOD"', price: 'DESDE $17.990', img: productImages['09'] },
+        { id: '10', title: 'DROP 10', quote: '"ABBA"', price: 'DESDE $17.990', img: productImages['10'] }
+      ];
+
+      const activeVariant = GARMENT_OPTIONS.find((opt) => opt.id === selectedVariantId);
+      const poleronOptions = GARMENT_OPTIONS.filter((opt) => opt.category === 'poleron');
+      const poleraOptions = GARMENT_OPTIONS.filter((opt) => opt.category === 'polera');
+
+      const handleWhatsAppOrder = () => {
+        if (!selectedProduct || !activeVariant) return;
+        const msg = `¡Hola Fe & Flow! Quiero agendar y comprar:\n• Diseño: ${selectedProduct.title} ${selectedProduct.quote}\n• Prenda: ${activeVariant.categoryLabel} ${activeVariant.name} (${activeVariant.detail})\n• Valor: ${activeVariant.priceFormatted}`;
+        const baseUrl = WHATSAPP_PHONE ? `https://wa.me/${WHATSAPP_PHONE}` : 'https://api.whatsapp.com/send';
+        window.open(`${baseUrl}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      };
+
+      return (
+        <div className="flex-1 w-full py-6 sm:py-24 px-4 sm:px-6 relative">
+          <div className="max-w-7xl mx-auto relative z-10 pb-24 sm:pb-0">
+            <div className="text-center mb-6 sm:mb-10">
+              <h1 className="font-anton text-white text-2xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-tight">
+                ELEVA TU ESTILO CON LO QUE <span className="text-lime-400">TENEMOS PARA TI</span>
+              </h1>
+            </div>
+
+            <div className="max-w-4xl mx-auto mb-8 sm:mb-14">
+              <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-zinc-700/60 shadow-2xl bg-gradient-to-r from-zinc-400 via-zinc-200 to-zinc-100">
+                {bgLoaded && (
+                  <img src={bannerBg} alt="" onError={() => setBgLoaded(false)} className="absolute inset-0 w-full h-full object-cover z-0" />
+                )}
+                <div className="relative z-10 flex flex-row items-center justify-between px-4 sm:px-10 py-4 sm:py-6 gap-3 sm:gap-6 min-h-[135px] sm:min-h-[210px]">
+                  <div className="w-[46%] sm:w-[45%] flex flex-col justify-center text-left select-none">
+                    <h1 className="font-anton text-zinc-800 text-2xl sm:text-5xl md:text-6xl tracking-tight leading-none uppercase drop-shadow-sm">
+                      COLECCIÓN
+                    </h1>
+                    <p className="text-zinc-700 font-medium tracking-[0.16em] text-[10px] sm:text-lg md:text-xl mt-1 sm:mt-2 uppercase">
+                      &ldquo;NUEVA VIDA 01&rdquo;
+                    </p>
+                  </div>
+
+                  <div className="w-[54%] sm:w-[55%] flex items-center justify-end">
+                    {designLoaded && (
+                      <img
+                        src={bannerDesign}
+                        alt="Colección Nueva Vida 01"
+                        onError={() => setDesignLoaded(false)}
+                        className="w-full max-h-[115px] sm:max-h-[185px] object-contain rounded-xl drop-shadow-md"
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
+              {products.map((product) => (
+                <div
+                  key={product.id}
+                  onClick={() => openProductModal(product)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      openProductModal(product);
+                    }
+                  }}
+                  className="group flex flex-col bg-zinc-900 rounded-xl sm:rounded-2xl overflow-hidden border border-zinc-800 hover:border-lime-400/60 transition-all shadow-xl cursor-pointer"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden bg-zinc-900/90 p-1.5 sm:p-2 pb-0">
+                    <img
+                      src={product.img}
+                      alt={product.title}
+                      onError={(e) => handleProductImgError(e, product.id)}
+                      className="w-full h-full object-cover rounded-lg sm:rounded-xl transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-2.5 sm:p-4 flex flex-col flex-1 bg-zinc-950">
+                    <h3 className="text-lime-400 font-anton text-xs sm:text-base tracking-widest mb-0.5">{product.title}</h3>
+                    <h2 className="text-white font-anton text-sm sm:text-lg mb-2 sm:mb-2.5 leading-tight">{product.quote}</h2>
+                    <div className="mt-auto flex items-center justify-between gap-1.5 sm:gap-2 pt-2 sm:pt-2.5 border-t border-zinc-900">
+                      <span className="text-zinc-300 font-anton text-[10px] sm:text-sm tracking-wide shrink-0">{product.price}</span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openProductModal(product);
+                        }}
+                        className="inline-flex items-center justify-center gap-1 sm:gap-1.5 bg-white text-black px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-anton text-[11px] sm:text-sm tracking-wider whitespace-nowrap shrink-0 group-hover:bg-lime-400 hover:scale-105 transition-all duration-300 shadow-md cursor-pointer"
+                      >
+                        <span>VER MÁS</span>
+                        <Icons.Eye className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {selectedProduct && (
+            <div
+              className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm"
+              onClick={closeProductModal}
+            >
+              <div
+                className="relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto bg-zinc-950 border border-zinc-800 rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-7"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  onClick={closeProductModal}
+                  aria-label="Cerrar ventana"
+                  className="absolute top-3 right-3 sm:top-5 sm:right-5 z-20 w-9 h-9 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-black hover:bg-lime-400 hover:border-lime-400 flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <Icons.X className="w-5 h-5" />
+                </button>
+
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-7 items-start">
+                  <div className="md:col-span-5 flex flex-col">
+                    <div className="aspect-square w-full overflow-hidden rounded-xl sm:rounded-2xl bg-zinc-900 border border-zinc-800">
+                      <img
+                        src={selectedProduct.img}
+                        alt={selectedProduct.title}
+                        onError={(e) => handleProductImgError(e, selectedProduct.id)}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="mt-3 sm:mt-4 flex items-baseline justify-between md:block">
+                      <div>
+                        <span className="text-lime-400 font-anton text-sm tracking-widest block">
+                          {selectedProduct.title}
+                        </span>
+                        <h2 className="text-white font-anton text-xl sm:text-2xl leading-tight">
+                          {selectedProduct.quote}
+                        </h2>
+                      </div>
+                      {activeVariant && (
+                        <div className="md:mt-2 text-right md:text-left">
+                          <span className="font-anton text-lime-400 text-2xl sm:text-3xl tracking-wide">
+                            {activeVariant.priceFormatted}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-7 flex flex-col space-y-4 sm:space-y-5">
+                    <div>
+                      <div className="flex items-center justify-between mb-2.5">
+                        <p className="text-zinc-300 text-xs uppercase tracking-widest font-semibold">
+                          Modelos de Polerón
+                        </p>
+                        <span className="text-[11px] text-zinc-500">Elige 1 opción</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                        {poleronOptions.map((opt) => {
+                          const isSelected = selectedVariantId === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => setSelectedVariantId(opt.id)}
+                              aria-pressed={isSelected}
+                              className={`aspect-square flex flex-col items-center justify-between text-center p-2.5 sm:p-3 rounded-xl border transition-all cursor-pointer ${
+                                isSelected
+                                  ? 'bg-lime-400/15 border-lime-400 text-lime-400 shadow-[0_0_20px_rgba(163,230,53,0.22)] ring-1 ring-lime-400/50'
+                                  : 'bg-zinc-900/70 border-zinc-800 text-zinc-300 hover:border-zinc-600 hover:text-white'
+                              }`}
+                            >
+                              <GarmentIcon type={opt.id} className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 mt-0.5" />
+                              <div className="my-1">
+                                <span className="font-anton text-xs sm:text-sm tracking-wide text-white block leading-tight">
+                                  {opt.name}
+                                </span>
+                                <span className="text-[9px] sm:text-[10px] text-zinc-400 leading-tight mt-0.5 block">
+                                  {opt.detail}
+                                </span>
+                              </div>
+                              <span className={`font-anton text-xs sm:text-sm ${isSelected ? 'text-lime-400' : 'text-zinc-300'}`}>
+                                {opt.priceFormatted}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-2.5">
+                        <p className="text-zinc-300 text-xs uppercase tracking-widest font-semibold">
+                          Tipos de Polera
+                        </p>
+                        <span className="text-[11px] text-zinc-500">O elige 1 tipo</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                        {poleraOptions.map((opt) => {
+                          const isSelected = selectedVariantId === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => setSelectedVariantId(opt.id)}
+                              aria-pressed={isSelected}
+                              className={`min-h-[125px] sm:min-h-[140px] flex flex-col items-center justify-between text-center p-2.5 sm:p-3.5 rounded-xl border transition-all cursor-pointer ${
+                                isSelected
+                                  ? 'bg-lime-400/15 border-lime-400 text-lime-400 shadow-[0_0_20px_rgba(163,230,53,0.22)] ring-1 ring-lime-400/50'
+                                  : 'bg-zinc-900/70 border-zinc-800 text-zinc-300 hover:border-zinc-600 hover:text-white'
+                              }`}
+                            >
+                              <GarmentIcon type={opt.id} className="w-10 h-10 sm:w-12 sm:h-12 shrink-0" />
+                              <div className="my-1">
+                                <span className="font-anton text-xs sm:text-sm tracking-wide text-white block leading-tight">
+                                  {opt.name}
+                                </span>
+                                <span className="text-[10px] text-zinc-400 leading-tight mt-0.5 block">
+                                  {opt.detail}
+                                </span>
+                              </div>
+                              <span className={`font-anton text-xs sm:text-sm ${isSelected ? 'text-lime-400' : 'text-zinc-300'}`}>
+                                {opt.priceFormatted}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-zinc-800/80 space-y-3">
+                      {activeVariant && (
+                        <div className="flex items-center justify-between bg-zinc-900/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
+                          <span className="text-zinc-300">
+                            Seleccionado:{' '}
+                            <strong className="text-white">
+                              {activeVariant.categoryLabel} {activeVariant.name}
+                            </strong>
+                          </span>
+                          <span className="font-anton text-lime-400 text-base sm:text-lg">
+                            {activeVariant.priceFormatted}
+                          </span>
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        disabled={!activeVariant}
+                        onClick={handleWhatsAppOrder}
+                        className="w-full flex items-center justify-center gap-2.5 bg-lime-400 hover:bg-lime-300 disabled:bg-zinc-800 disabled:text-zinc-500 text-black font-anton text-base sm:text-lg tracking-wider py-3.5 px-6 rounded-xl transition-all duration-300 hover:scale-[1.02] shadow-[0_0_30px_rgba(163,230,53,0.25)] cursor-pointer disabled:cursor-not-allowed"
+                      >
+                        <Icons.MessageCircle className="w-5 h-5 shrink-0" />
+                        <span>AGENDAR Y COMPRAR POR WHATSAPP</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const buildMemberCandidates = (prefixes, num, repoUrl) => {
+      const candidates = [];
+      if (repoUrl) candidates.push(repoUrl);
+      const separators = ['-', '_', ' ', ''];
+      const nums = [String(num), `0${num}`];
+      const exts = ['jpg', 'png', 'jpeg', 'webp', 'JPG', 'PNG', 'JPEG'];
+
+      prefixes.forEach((prefix) => {
+        separators.forEach((sep) => {
+          nums.forEach((n) => {
+            if (n.length === 2 && sep !== '-') return;
+            exts.forEach((ext) => {
+              candidates.push(`${IMG_BASE}/${encodeURIComponent(`${prefix}${sep}${n}.${ext}`)}`);
+            });
+          });
+        });
+      });
+
+      return [...new Set(candidates)];
+    };
+
+    const TeamMemberCard = ({ member, primaryRepoUrl, hoverRepoUrl, repoLoaded }) => {
+      const [primaryIdx, setPrimaryIdx] = useState(0);
+      const [hoverIdx, setHoverIdx] = useState(0);
+      const [hoverReady, setHoverReady] = useState(false);
+
+      const prefixes = member.prefixes || [member.filePrefix];
+      const primaryCandidates = useMemo(() => buildMemberCandidates(prefixes, 1, primaryRepoUrl), [primaryRepoUrl, member.id]);
+      const hoverCandidates = useMemo(() => buildMemberCandidates(prefixes, 2, hoverRepoUrl), [hoverRepoUrl, member.id]);
+
+      useEffect(() => {
+        setPrimaryIdx(0);
+      }, [primaryRepoUrl]);
+
+      useEffect(() => {
+        setHoverIdx(0);
+        setHoverReady(false);
+      }, [hoverRepoUrl]);
+
+      return (
+        <div className="group w-[252px] max-w-full flex flex-col bg-zinc-950/70 border border-lime-400/30 hover:border-lime-400 rounded-2xl p-3.5 transition-colors duration-200 hover:bg-zinc-900/60 hover:shadow-[0_0_26px_rgba(163,230,53,0.18)]">
+          <div className="relative w-full h-[280px] rounded-xl overflow-hidden bg-zinc-900/70 mb-4 shrink-0">
+            {!primaryRepoUrl && !repoLoaded ? (
+              <div className="w-full h-full animate-pulse bg-zinc-900" />
+            ) : (
+              <>
+                {primaryCandidates[primaryIdx] && (
+                  <img
+                    key={`p-${primaryCandidates[primaryIdx]}`}
+                    src={primaryCandidates[primaryIdx]}
+                    alt={member.name}
+                    onError={() => {
+                      if (primaryIdx + 1 < primaryCandidates.length) setPrimaryIdx((prev) => prev + 1);
+                    }}
+                    className={`w-full h-full object-cover object-top rounded-xl block transition-none ${hoverReady ? 'group-hover:opacity-0' : ''}`}
+                  />
+                )}
+                {hoverCandidates[hoverIdx] && (
+                  <img
+                    key={`h-${hoverCandidates[hoverIdx]}`}
+                    src={hoverCandidates[hoverIdx]}
+                    alt={`${member.name} secundario`}
+                    onLoad={() => setHoverReady(true)}
+                    onError={() => {
+                      setHoverReady(false);
+                      if (hoverIdx + 1 < hoverCandidates.length) setHoverIdx((prev) => prev + 1);
+                    }}
+                    className={`absolute inset-0 w-full h-full object-cover object-top rounded-xl opacity-0 transition-none pointer-events-none ${hoverReady ? 'group-hover:opacity-100' : ''}`}
+                  />
+                )}
+              </>
+            )}
+          </div>
+
+          <div className="w-[222px] max-w-full mx-auto flex flex-col flex-1">
+            <span className="font-anton text-white text-base sm:text-lg tracking-wide uppercase text-center leading-tight mb-1">
+              {member.name}
+            </span>
+            <h3 className="text-lime-400 font-bold text-[13px] leading-snug text-center min-h-[2.6rem] flex items-center justify-center mb-2.5 px-1">
+              {member.role}
+            </h3>
+            <p
+              lang="es"
+              style={{
+                textAlign: 'justify',
+                textAlignLast: 'left',
+                hyphens: 'auto',
+                WebkitHyphens: 'auto',
+                fontKerning: 'normal',
+                fontFeatureSettings: '"kern" 1, "liga" 1',
+                letterSpacing: '-0.014em',
+                wordSpacing: '-0.03em'
+              }}
+              className="w-[222px] max-w-full text-zinc-400 group-hover:text-zinc-300 italic text-[12.5px] leading-[1.55]"
+            >
+              {member.quote}
+            </p>
+          </div>
+        </div>
+      );
+    };
+
+    const About = ({ repoFiles, repoLoaded }) => {
+      const members = [
+        {
+          id: 'krishna',
+          filePrefix: 'KRISHNA',
+          prefixes: ['KRISHNA', 'Krishna', 'krishna', 'KRIS'],
+          aliases: ['krishna', 'kris', 'rodriguez'],
+          name: 'Krishna Rodríguez',
+          role: 'Especialista en Producción y Packaging',
+          quote: '"Transformo el diseño en algo real y aseguro que tu pedido se sienta como un regalo desde el primer vistazo."'
+        },
+        {
+          id: 'miguel',
+          filePrefix: 'MIGUEL',
+          prefixes: ['MIGUEL', 'Miguel', 'miguel'],
+          aliases: ['miguel', 'migue', 'campos'],
+          name: 'Miguel Campos',
+          role: 'Gestor de Logística y Distribución',
+          quote: '"Soy el último eslabón de la cadena, el encargado de hacer llegar tu felicidad intacta hasta la puerta de tu casa."'
+        },
+        {
+          id: 'javiera',
+          filePrefix: 'JAVIERA',
+          prefixes: ['JAVIERA', 'JAVI', 'JAVERA', 'JAVIER', 'JABIERA', 'JEVIERA', 'Javiera', 'Javi', 'javiera', 'javi'],
+          aliases: ['javiera', 'javi', 'javera', 'javier', 'jabiera', 'jeviera', 'javiiera', 'henriquez'],
+          name: 'Javiera Henríquez',
+          role: 'Responsable de Comunicación Digital',
+          quote: '"Construyo el puente digital entre nosotros; soy la voz que te escucha, te lee y comparte nuestra pasión contigo."'
+        },
+        {
+          id: 'pablo',
+          filePrefix: 'PABLO',
+          prefixes: ['PABLO', 'Pablo', 'pablo'],
+          aliases: ['pablo', 'estuardo'],
+          name: 'Pablo Estuardo',
+          role: 'Diseñador Gráfico',
+          quote: '"Soy el trazo que fusiona el arte en tu prenda, le doy forma y color a las ideas que vas a vestir."'
+        }
+      ];
+
+      const [resolvedTeamUrls, setResolvedTeamUrls] = useState({});
+
+      useEffect(() => {
+        if (!repoFiles || repoFiles.length === 0) return;
+        const normalize = (str) => str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const imageFiles = repoFiles.filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f.path));
+        const found = {};
+
+        members.forEach((m) => {
+          const matches = imageFiles.filter((f) => {
+            const base = normalize(f.path.split('/').pop() || '');
+            return m.aliases.some((alias) => base.includes(alias));
+          });
+          const file1 = matches.find((f) => /(?:^|[-_\s(])0?1(?!\d)/.test(normalize(f.path.split('/').pop() || ''))) || matches[0];
+          const file2 = matches.find((f) => f.path !== file1?.path && /(?:^|[-_\s(])0?2(?!\d)/.test(normalize(f.path.split('/').pop() || ''))) || matches.find((f) => f.path !== file1?.path);
+          found[m.id] = { primary: file1?.rawUrl || '', hover: file2?.rawUrl || '' };
+        });
+
+        setResolvedTeamUrls(found);
+      }, [repoFiles]);
+
+      return (
+        <section className="flex-1 w-full py-8 sm:py-24 px-4 sm:px-6">
+          <div className="max-w-6xl mx-auto pb-24 sm:pb-0">
+            <div className="text-center mb-10 sm:mb-14">
+              <h1 className="font-anton text-white text-4xl sm:text-6xl uppercase tracking-wide">
+                CONOCE AL <span className="text-lime-400">EQUIPO</span>
+              </h1>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7 justify-items-center">
+              {members.map((member) => (
+                <TeamMemberCard
+                  key={member.id}
+                  member={member}
+                  primaryRepoUrl={resolvedTeamUrls[member.id]?.primary}
+                  hoverRepoUrl={resolvedTeamUrls[member.id]?.hover}
+                  repoLoaded={repoLoaded}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    const Contact = () => {
+      const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
+      const [submitted, setSubmitted] = useState(false);
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!formData.name.trim() || !formData.message.trim()) return;
+        setSubmitted(true);
+        setFormData({ name: '', email: '', subject: '', message: '' });
+      };
+
+      return (
+        <section className="flex-1 w-full py-8 sm:py-24 px-4 sm:px-6">
+          <div className="max-w-2xl mx-auto pb-24 sm:pb-0">
+            <div className="text-center mb-8 sm:mb-12">
+              <h1 className="font-anton text-white text-4xl sm:text-6xl uppercase tracking-tight mb-3">
+                CONTÁCTANOS
+              </h1>
+              <p className="text-zinc-400 text-sm sm:text-base max-w-lg mx-auto">
+                ¿Tienes dudas sobre tallas, pedidos o colaboraciones? Completa el formulario y te responderemos a la brevedad.
+              </p>
+            </div>
+
+            <div className="bg-zinc-950 border border-zinc-800 rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-2xl">
+              {submitted ? (
+                <div className="min-h-[280px] flex flex-col items-center justify-center text-center p-4">
+                  <div className="w-14 h-14 rounded-full bg-lime-400/15 border border-lime-400 text-lime-400 flex items-center justify-center mb-4">
+                    <Icons.Send className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-anton text-white text-2xl sm:text-3xl tracking-wide mb-2">
+                    ¡MENSAJE ENVIADO!
+                  </h3>
+                  <p className="text-zinc-400 text-sm sm:text-base max-w-sm mb-6">
+                    Gracias por comunicarte con Fe &amp; Flow. Te responderemos muy pronto.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitted(false)}
+                    className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-lime-400 font-anton tracking-wider px-6 py-2.5 rounded-full text-sm transition-colors cursor-pointer"
+                  >
+                    ENVIAR OTRO MENSAJE
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">Nombre</label>
+                      <input
+                        type="text"
+                        required
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        placeholder="Tu nombre"
+                        className="w-full bg-zinc-900 border border-zinc-800 focus:border-lime-400 rounded-xl px-4 py-3 text-sm text-white outline-none transition-colors"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">Correo electrónico</label>
+                      <input
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        placeholder="tucorreo@ejemplo.com"
+                        className="w-full bg-zinc-900 border border-zinc-800 focus:border-lime-400 rounded-xl px-4 py-3 text-sm text-white outline-none transition-colors"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">Asunto</label>
+                    <input
+                      type="text"
+                      value={formData.subject}
+                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                      placeholder="Consulta sobre prendas, tallas o envíos"
+                      className="w-full bg-zinc-900 border border-zinc-800 focus:border-lime-400 rounded-xl px-4 py-3 text-sm text-white outline-none transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">Mensaje</label>
+                    <textarea
+                      rows={4}
+                      required
+                      value={formData.message}
+                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                      placeholder="Escribe tu mensaje aquí..."
+                      className="w-full bg-zinc-900 border border-zinc-800 focus:border-lime-400 rounded-xl px-4 py-3 text-sm text-white outline-none transition-colors resize-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full flex items-center justify-center gap-2 bg-lime-400 hover:bg-lime-300 text-black font-anton text-base sm:text-lg tracking-wider py-3.5 rounded-xl transition-all hover:scale-[1.01] shadow-[0_0_24px_rgba(163,230,53,0.25)] cursor-pointer"
+                  >
+                    <Icons.Send className="w-4 h-4" />
+                    <span>ENVIAR MENSAJE</span>
+                  </button>
+                </form>
+              )}
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-zinc-400 text-sm">
+              <a href="mailto:contactofeyflow@gmail.com" className="inline-flex items-center gap-2 hover:text-lime-400 transition-colors">
+                <Icons.Mail className="w-4 h-4 text-lime-400" />
+                <span>contactofeyflow@gmail.com</span>
+              </a>
+              <a
+                href="https://www.instagram.com/feyflow_"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 hover:text-lime-400 transition-colors"
+              >
+                <Icons.Instagram className="w-4 h-4 text-lime-400" />
+                <span>@feyflow_</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    const App = () => {
+      const [activeTab, setActiveTab] = useState('home');
+      const [repoFiles, setRepoFiles] = useState([]);
+      const [repoLogoUrl, setRepoLogoUrl] = useState('');
+      const [repoVideoUrl, setRepoVideoUrl] = useState('');
+      const [repoLoaded, setRepoLoaded] = useState(false);
+
+      useEffect(() => {
+        const normalize = (str) => str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const buildRawUrl = (branch, filePath) =>
+          `https://raw.githubusercontent.com/contactofeyflow-ship-it/feyflow/${branch}/${filePath.split('/').map(encodeURIComponent).join('/')}`;
+
+        const applyBlobs = (blobs) => {
+          setRepoFiles(blobs);
+          const logoMatch = blobs.find((f) => {
+            if (!/\.(png|svg|webp|jpe?g)$/i.test(f.path)) return false;
+            const n = normalize(f.path);
+            return (n.includes('logo') || n.includes('feyflow')) && !n.includes('fondo') && !n.includes('coleccion') && !n.includes('drop');
+          });
+          if (logoMatch) setRepoLogoUrl(logoMatch.rawUrl);
+
+          const videoMatch = blobs.find((f) => /\.(mp4|mov|webm)$/i.test(f.path) && (normalize(f.path).includes('reel') || normalize(f.path).includes('lanzamiento')));
+          if (videoMatch) setRepoVideoUrl(videoMatch.rawUrl);
+        };
+
+        const loadRepoAssets = async () => {
+          for (const branch of ['main', 'master']) {
+            try {
+              const res = await fetch(`https://api.github.com/repos/contactofeyflow-ship-it/feyflow/git/trees/${branch}?recursive=1`);
+              if (!res.ok) continue;
+              const data = await res.json();
+              if (!Array.isArray(data.tree)) continue;
+              const blobs = data.tree.filter((item) => item.type === 'blob').map((item) => ({ path: item.path, rawUrl: buildRawUrl(branch, item.path) }));
+              applyBlobs(blobs);
+              break;
+            } catch (e) {}
+          }
+          setRepoLoaded(true);
+        };
+
+        loadRepoAssets();
+      }, []);
+
+      const handleNavigate = (tab) => {
+        setActiveTab(tab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const navItems = [
+        { id: 'home', label: 'INICIO', mobileLabel: 'INICIO', Icon: Icons.Home },
+        { id: 'catalog', label: 'CATÁLOGO', mobileLabel: 'CATÁLOGO', Icon: Icons.Tag },
+        { id: 'about', label: 'QUIÉNES SOMOS', mobileLabel: 'NOSOTROS', Icon: Icons.Users },
+        { id: 'contact', label: 'CONTACTO', mobileLabel: 'CONTACTO', Icon: Icons.Mail }
+      ];
+
+      return (
+        <div className={`min-h-[100dvh] bg-black text-white flex flex-col selection:bg-lime-400 selection:text-black ${activeTab === 'home' ? 'h-[100dvh] overflow-hidden' : ''}`}>
+          <header className={`sm:hidden w-full flex justify-center items-center z-40 ${activeTab === 'home' ? 'absolute top-0 left-0 right-0 pt-12 pb-2 bg-transparent' : 'sticky top-0 pt-7 pb-3 bg-black/85 backdrop-blur-md border-b border-zinc-900'}`}>
+            <BrandLogo repoLogoUrl={repoLogoUrl} repoLoaded={repoLoaded} className="h-20 w-auto drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]" onClick={() => handleNavigate('home')} />
+          </header>
+
+          <header className="hidden sm:block fixed top-0 left-0 right-0 z-50 bg-black/75 backdrop-blur-md border-b border-zinc-900/80">
+            <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+              <BrandLogo repoLogoUrl={repoLogoUrl} repoLoaded={repoLoaded} className="h-12 w-auto" onClick={() => handleNavigate('home')} />
+              <nav className="flex items-center gap-8">
+                {navItems.map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => handleNavigate(id)}
+                    className={`font-anton tracking-widest text-sm transition-colors cursor-pointer ${activeTab === id ? 'text-lime-400' : 'text-zinc-300 hover:text-white'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </header>
+
+          <main className={`flex-1 flex flex-col ${activeTab !== 'home' ? 'sm:pt-16' : ''}`}>
+            {activeTab === 'home' && <Home onNavigate={handleNavigate} videoUrl={repoVideoUrl} />}
+            {activeTab === 'catalog' && <Catalog repoFiles={repoFiles} />}
+            {activeTab === 'about' && <About repoFiles={repoFiles} repoLoaded={repoLoaded} />}
+            {activeTab === 'contact' && <Contact />}
+          </main>
+
+          <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800 px-2 py-2">
+            <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
+              {navItems.map(({ id, mobileLabel, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleNavigate(id)}
+                  className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors cursor-pointer ${activeTab === id ? 'text-lime-400 bg-lime-400/10' : 'text-zinc-400 hover:text-white'}`}
+                >
+                  <Icon className="w-5 h-5 mb-0.5" />
+                  <span className="font-anton text-[10px] tracking-wider">{mobileLabel}</span>
+                </button>
+              ))}
+            </div>
+          </nav>
+        </div>
+      );
+    };
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
