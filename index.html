@@ -242,6 +242,12 @@
           <circle cx="12" cy="12" r="3" />
         </svg>
       ),
+      ArrowLeft: ({ className = 'w-4 h-4' }) => (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+      ),
       X: ({ className = 'w-5 h-5' }) => (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
           <line x1="18" y1="6" x2="6" y2="18" />
@@ -564,6 +570,8 @@
 
     const Catalog = ({ repoFiles }) => {
       const dropIds = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'];
+      const nuevaVidaIds = ['01', '02', '03'];
+      const [activeCollection, setActiveCollection] = useState(null);
       const [bannerBg, setBannerBg] = useState(`${IMG_BASE}/${encodeURIComponent('FONDO-CARD-COLECCIÓN_2.jpg')}`);
       const [bannerDesign, setBannerDesign] = useState(`${IMG_BASE}/${encodeURIComponent('DISEÑO-COLECCIÓN.png')}`);
       const [bannerDesign2, setBannerDesign2] = useState(`${IMG_BASE}/${encodeURIComponent('DISEÑO-COLECCIÓN-2.png')}`);
@@ -572,6 +580,11 @@
       const [design2Loaded, setDesign2Loaded] = useState(true);
       const [productImages, setProductImages] = useState(() =>
         Object.fromEntries(dropIds.map((id) => [id, `${IMG_BASE}/DROP-${id}.jpg`]))
+      );
+      const [nuevaVidaImages, setNuevaVidaImages] = useState(() =>
+        Object.fromEntries(
+          nuevaVidaIds.map((id) => [id, `${IMG_BASE}/${encodeURIComponent(`NUEVA-VIDA-DISEÑO-${id}.png`)}`])
+        )
       );
       const [selectedProduct, setSelectedProduct] = useState(null);
       const [selectedVariantId, setSelectedVariantId] = useState('polo');
@@ -584,6 +597,18 @@
       };
 
       const closeProductModal = () => setSelectedProduct(null);
+
+      const handleOpenCollection = (colId) => {
+        if (colId === 'col-1') {
+          setActiveCollection('nueva-vida-01');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      };
+
+      const handleBackToCatalog = () => {
+        setActiveCollection(null);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
 
       useEffect(() => {
         const handleKeyDown = (e) => {
@@ -650,6 +675,23 @@
         if (Object.keys(resolvedDrops).length > 0) {
           setProductImages((prev) => ({ ...prev, ...resolvedDrops }));
         }
+
+        const resolvedNuevaVida = {};
+        nuevaVidaIds.forEach((id) => {
+          const num = parseInt(id, 10);
+          const exactName = `NUEVA-VIDA-DISEÑO-${id}.png`;
+          const match =
+            imageFiles.find((f) => f.path.split('/').pop() === exactName) ||
+            imageFiles.find((f) => {
+              const base = normalize(f.path.split('/').pop() || '');
+              return base.includes('nueva-vida') && base.includes('diseno') && new RegExp(`0?${num}(?!\\d)`).test(base);
+            });
+          if (match) resolvedNuevaVida[id] = match.rawUrl;
+        });
+
+        if (Object.keys(resolvedNuevaVida).length > 0) {
+          setNuevaVidaImages((prev) => ({ ...prev, ...resolvedNuevaVida }));
+        }
       }, [repoFiles]);
 
       const handleProductImgError = (e, id) => {
@@ -659,6 +701,20 @@
           `${IMG_BASE}/DROP-${id}.jpeg`,
           `${IMG_BASE}/DROP-${id}.webp`,
           `${IMG_BASE}/drop-${id}.jpg`
+        ];
+        const idx = parseInt(e.currentTarget.dataset.fallbackIdx || '0', 10);
+        if (idx < fallbacks.length) {
+          e.currentTarget.dataset.fallbackIdx = String(idx + 1);
+          e.currentTarget.src = fallbacks[idx];
+        }
+      };
+
+      const handleNuevaVidaImgError = (e, id) => {
+        const fallbacks = [
+          `${IMG_BASE}/${encodeURIComponent(`NUEVA-VIDA-DISEÑO-${id}.png`)}`,
+          `${IMG_BASE}/${encodeURIComponent(`NUEVA-VIDA-DISENO-${id}.png`)}`,
+          `${IMG_BASE}/${encodeURIComponent(`NUEVA-VIDA-DISEÑO-${id}.jpg`)}`,
+          `${IMG_BASE}/${encodeURIComponent(`nueva-vida-diseno-${id}.png`)}`
         ];
         const idx = parseInt(e.currentTarget.dataset.fallbackIdx || '0', 10);
         if (idx < fallbacks.length) {
@@ -680,13 +736,20 @@
         { id: '10', title: 'DROP 10', quote: '"ABBA"', price: 'DESDE $17.990', img: productImages['10'] }
       ];
 
+      const nuevaVidaProducts = [
+        { id: '01', collection: 'Nueva Vida 01', title: 'DISEÑO 01', quote: '"NUEVA VIDA 01"', price: 'DESDE $17.990', img: nuevaVidaImages['01'] },
+        { id: '02', collection: 'Nueva Vida 01', title: 'DISEÑO 02', quote: '"NUEVA VIDA 02"', price: 'DESDE $17.990', img: nuevaVidaImages['02'] },
+        { id: '03', collection: 'Nueva Vida 01', title: 'DISEÑO 03', quote: '"NUEVA VIDA 03"', price: 'DESDE $17.990', img: nuevaVidaImages['03'] }
+      ];
+
       const activeVariant = GARMENT_OPTIONS.find((opt) => opt.id === selectedVariantId);
       const poleronOptions = GARMENT_OPTIONS.filter((opt) => opt.category === 'poleron');
       const poleraOptions = GARMENT_OPTIONS.filter((opt) => opt.category === 'polera');
 
       const handleWhatsAppOrder = () => {
         if (!selectedProduct || !activeVariant || !selectedSize) return;
-        const msg = `¡Hola Fe & Flow! Quiero agendar y comprar:\n• Diseño: ${selectedProduct.title} ${selectedProduct.quote}\n• Prenda: ${activeVariant.categoryLabel} ${activeVariant.name}\n• Talla: ${selectedSize}\n• Valor: ${activeVariant.priceFormatted}`;
+        const collectionLine = selectedProduct.collection ? `\n• Colección: ${selectedProduct.collection}` : '';
+        const msg = `¡Hola Fe & Flow! Quiero agendar y comprar:${collectionLine}\n• Diseño: ${selectedProduct.title} ${selectedProduct.quote}\n• Prenda: ${activeVariant.categoryLabel} ${activeVariant.name}\n• Talla: ${selectedSize}\n• Valor: ${activeVariant.priceFormatted}`;
         const baseUrl = WHATSAPP_PHONE ? `https://wa.me/${WHATSAPP_PHONE}` : 'https://api.whatsapp.com/send';
         window.open(`${baseUrl}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
       };
@@ -713,60 +776,110 @@
       return (
         <div className="flex-1 w-full py-6 sm:py-24 px-4 sm:px-6 relative">
           <div className="max-w-7xl mx-auto relative z-10 pb-24 sm:pb-0">
-            <div className="text-center mb-6 sm:mb-10">
-              <h1 className="font-anton text-white text-2xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-tight">
-                <RevealLine delay={0.05}>ELEVA TU ESTILO CON LO QUE&nbsp;</RevealLine>
-                <span className="text-lime-400">
-                  <RevealLine delay={0.2}>TENEMOS PARA TI</RevealLine>
-                </span>
-              </h1>
-            </div>
-
-            <div style={{ animationDelay: '0.28s' }} className="w-full mb-8 sm:mb-14 animate-cinematic-focus grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6 lg:gap-8">
-              {collections.map((col) => (
-                <div
-                  key={col.id}
-                  className="collection-sheen group relative w-full rounded-xl sm:rounded-2xl overflow-hidden border border-zinc-700/60 hover:border-lime-400 shadow-2xl hover:shadow-[0_14px_32px_-8px_rgba(163,230,53,0.32)] hover:-translate-y-1.5 transition-all duration-300 bg-gradient-to-r from-zinc-400 via-zinc-200 to-zinc-100 cursor-pointer"
-                >
-                  {bgLoaded && (
-                    <img src={bannerBg} alt="" onError={() => setBgLoaded(false)} className="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-500 group-hover:scale-105" />
-                  )}
-                  <div className="relative z-10 flex flex-row items-center justify-between px-3.5 sm:px-7 py-2.5 sm:py-6 gap-2 sm:gap-4 min-h-[125px] sm:min-h-[210px]">
-                    <div className="w-[46%] sm:w-[46%] flex flex-col justify-center text-left select-none shrink-0">
-                      <h1 className="font-anton text-zinc-800 text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-none uppercase drop-shadow-sm transition-transform duration-300 group-hover:translate-x-1">
-                        COLECCIÓN
-                      </h1>
-                      <p className="text-zinc-700 font-semibold tracking-[0.07em] sm:tracking-[0.11em] text-[11px] sm:text-sm lg:text-base mt-1.5 sm:mt-2 uppercase whitespace-nowrap transition-transform duration-300 group-hover:translate-x-1">
-                        {col.subtitle}
-                      </p>
-                    </div>
-
-                    <div className="w-[54%] sm:w-[54%] flex items-center justify-end overflow-hidden">
-                      {col.loaded && (
-                        <img
-                          src={col.img}
-                          alt={col.alt}
-                          onError={col.onError}
-                          className="w-full max-h-[155px] sm:max-h-[185px] object-contain rounded-xl drop-shadow-md transition-transform duration-500 ease-out group-hover:scale-108 group-hover:-rotate-1"
-                        />
-                      )}
-                    </div>
-                  </div>
+            {activeCollection === 'nueva-vida-01' ? (
+              <div>
+                <div className="mb-6 sm:mb-8">
+                  <button
+                    type="button"
+                    onClick={handleBackToCatalog}
+                    className="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-lime-400 text-zinc-200 hover:text-lime-400 font-anton text-xs sm:text-sm tracking-widest uppercase px-4 py-2.5 rounded-full transition-all duration-200 active:scale-95 cursor-pointer"
+                  >
+                    <Icons.ArrowLeft className="w-4 h-4" />
+                    <span>VOLVER AL CATÁLOGO</span>
+                  </button>
                 </div>
-              ))}
-            </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
-              {products.map((product, idx) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  index={idx}
-                  onOpen={openProductModal}
-                  onImgError={handleProductImgError}
-                />
-              ))}
-            </div>
+                <div className="text-center mb-8 sm:mb-12">
+                  <span className="text-lime-400 font-anton text-xs sm:text-base tracking-[0.25em] uppercase block mb-1.5">
+                    COLECCIÓN EXCLUSIVA
+                  </span>
+                  <h1 className="font-anton text-white text-3xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-tight">
+                    <RevealLine delay={0.05}>COLECCIÓN&nbsp;</RevealLine>
+                    <span className="text-lime-400">
+                      <RevealLine delay={0.18}>&ldquo;NUEVA VIDA 01&rdquo;</RevealLine>
+                    </span>
+                  </h1>
+                </div>
+
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8 max-w-5xl mx-auto">
+                  {nuevaVidaProducts.map((product, idx) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      index={idx}
+                      onOpen={openProductModal}
+                      onImgError={handleNuevaVidaImgError}
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="text-center mb-6 sm:mb-10">
+                  <h1 className="font-anton text-white text-2xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-tight">
+                    <RevealLine delay={0.05}>ELEVA TU ESTILO CON LO QUE&nbsp;</RevealLine>
+                    <span className="text-lime-400">
+                      <RevealLine delay={0.2}>TENEMOS PARA TI</RevealLine>
+                    </span>
+                  </h1>
+                </div>
+
+                <div style={{ animationDelay: '0.28s' }} className="w-full mb-8 sm:mb-14 animate-cinematic-focus grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6 lg:gap-8">
+                  {collections.map((col) => (
+                    <div
+                      key={col.id}
+                      onClick={() => handleOpenCollection(col.id)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleOpenCollection(col.id);
+                        }
+                      }}
+                      className="collection-sheen group relative w-full rounded-xl sm:rounded-2xl overflow-hidden border border-zinc-700/60 hover:border-lime-400 shadow-2xl hover:shadow-[0_14px_32px_-8px_rgba(163,230,53,0.32)] hover:-translate-y-1.5 transition-all duration-300 bg-gradient-to-r from-zinc-400 via-zinc-200 to-zinc-100 cursor-pointer"
+                    >
+                      {bgLoaded && (
+                        <img src={bannerBg} alt="" onError={() => setBgLoaded(false)} className="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-500 group-hover:scale-105" />
+                      )}
+                      <div className="relative z-10 flex flex-row items-center justify-between px-3.5 sm:px-7 py-2.5 sm:py-6 gap-2 sm:gap-4 min-h-[125px] sm:min-h-[210px]">
+                        <div className="w-[46%] sm:w-[46%] flex flex-col justify-center text-left select-none shrink-0">
+                          <h1 className="font-anton text-zinc-800 text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-none uppercase drop-shadow-sm transition-transform duration-300 group-hover:translate-x-1">
+                            COLECCIÓN
+                          </h1>
+                          <p className="text-zinc-700 font-semibold tracking-[0.07em] sm:tracking-[0.11em] text-[11px] sm:text-sm lg:text-base mt-1.5 sm:mt-2 uppercase whitespace-nowrap transition-transform duration-300 group-hover:translate-x-1">
+                            {col.subtitle}
+                          </p>
+                        </div>
+
+                        <div className="w-[54%] sm:w-[54%] flex items-center justify-end overflow-hidden">
+                          {col.loaded && (
+                            <img
+                              src={col.img}
+                              alt={col.alt}
+                              onError={col.onError}
+                              className="w-full max-h-[155px] sm:max-h-[185px] object-contain rounded-xl drop-shadow-md transition-transform duration-500 ease-out group-hover:scale-108 group-hover:-rotate-1"
+                            />
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
+                  {products.map((product, idx) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      index={idx}
+                      onOpen={openProductModal}
+                      onImgError={handleProductImgError}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           {selectedProduct && (
@@ -793,7 +906,11 @@
                       <img
                         src={selectedProduct.img}
                         alt={selectedProduct.title}
-                        onError={(e) => handleProductImgError(e, selectedProduct.id)}
+                        onError={(e) =>
+                          selectedProduct.collection
+                            ? handleNuevaVidaImgError(e, selectedProduct.id)
+                            : handleProductImgError(e, selectedProduct.id)
+                        }
                         className="w-full h-full object-cover"
                       />
                     </div>
