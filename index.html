@@ -23,7 +23,7 @@
       overflow-x: hidden;
     }
 
-    /* 1. Revelado tipo persiana desde abajo (Mask Slide Up) */
+    /* Revelado tipo persiana desde abajo (Mask Slide Up) */
     @keyframes maskSlideUp {
       0% {
         opacity: 0;
@@ -40,7 +40,7 @@
       animation: maskSlideUp 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* 2. Enfoque cinemático (Blur-to-Sharp) */
+    /* Enfoque cinemático (Blur-to-Sharp) */
     @keyframes cinematicFocus {
       0% {
         opacity: 0;
@@ -58,20 +58,7 @@
       animation: cinematicFocus 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* 3. Respiración sutil en imágenes (Ken Burns suave) */
-    @keyframes slowBreath {
-      0%, 100% {
-        transform: scale(1);
-      }
-      50% {
-        transform: scale(1.045);
-      }
-    }
-    .animate-slow-breath {
-      animation: slowBreath 9s ease-in-out infinite;
-    }
-
-    /* 4. Destello metálico que recorre el botón CTA */
+    /* Destello metálico que recorre el botón CTA */
     @keyframes buttonGlint {
       0% {
         transform: translateX(-140%) skewX(-20deg);
@@ -101,7 +88,7 @@
       pointer-events: none;
     }
 
-    /* 5. Destello diagonal al pasar el cursor sobre las cards de colección */
+    /* Destello diagonal en cards de colección */
     .collection-sheen {
       position: relative;
       overflow: hidden;
@@ -128,7 +115,7 @@
       left: 165%;
     }
 
-    /* 6. Aparición limpia en cascada al hacer scroll */
+    /* Aparición limpia en cascada al hacer scroll */
     .editorial-reveal {
       opacity: 0;
       transform: translate3d(0, 22px, 0);
@@ -140,7 +127,7 @@
       transform: translate3d(0, 0, 0);
     }
 
-    /* 7. Modal con apertura suave de escala */
+    /* Modal con apertura suave de escala */
     @keyframes modalScaleIn {
       0% {
         opacity: 0;
@@ -155,55 +142,11 @@
       animation: modalScaleIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* 8. Transición exclusiva "Vault Shutter" al entrar a Colecciones */
-    @keyframes collectionShutter {
-      0% {
-        transform: translate3d(0, 100%, 0);
-      }
-      36% {
-        transform: translate3d(0, 0%, 0);
-      }
-      62% {
-        transform: translate3d(0, 0%, 0);
-      }
-      100% {
-        transform: translate3d(0, -100%, 0);
-      }
-    }
-    .animate-collection-shutter {
-      animation: collectionShutter 0.78s cubic-bezier(0.77, 0, 0.175, 1) forwards;
-    }
-
-    @keyframes shutterTextZoom {
-      0% {
-        opacity: 0;
-        transform: scale(0.86);
-        letter-spacing: 0.45em;
-      }
-      42% {
-        opacity: 1;
-        transform: scale(1);
-        letter-spacing: 0.22em;
-      }
-      65% {
-        opacity: 1;
-        transform: scale(1.03);
-        letter-spacing: 0.22em;
-      }
-      100% {
-        opacity: 0;
-        transform: scale(1.1);
-      }
-    }
-    .animate-shutter-text {
-      animation: shutterTextZoom 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* 9. Entrada escalonada de impacto para cards de colección */
+    /* Entrada escalonada de impacto para cards de colección */
     @keyframes collectionCardDrop {
       0% {
         opacity: 0;
-        transform: translate3d(0, 32px, 0) scale(0.93);
+        transform: translate3d(0, 26px, 0) scale(0.95);
       }
       100% {
         opacity: 1;
@@ -212,7 +155,100 @@
     }
     .animate-collection-card {
       opacity: 0;
-      animation: collectionCardDrop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: collectionCardDrop 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* =========================================================
+       ESTILO 1: SPLIT CURTAIN (Obturador / Cortina Dividida Sobria)
+       ========================================================= */
+    @keyframes splitTop {
+      0% { transform: translate3d(0, -100%, 0); }
+      38%, 62% { transform: translate3d(0, 0%, 0); }
+      100% { transform: translate3d(0, -100%, 0); }
+    }
+    @keyframes splitBottom {
+      0% { transform: translate3d(0, 100%, 0); }
+      38%, 62% { transform: translate3d(0, 0%, 0); }
+      100% { transform: translate3d(0, 100%, 0); }
+    }
+    .anim-split-top {
+      animation: splitTop 0.72s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+    }
+    .anim-split-bottom {
+      animation: splitBottom 0.72s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+    }
+
+    /* =========================================================
+       ESTILO 2: HORIZONTAL WIPE (Barrido Lateral Lookbook)
+       ========================================================= */
+    @keyframes horizontalSweep {
+      0% { transform: translate3d(-105%, 0, 0); }
+      40%, 60% { transform: translate3d(0%, 0, 0); }
+      100% { transform: translate3d(105%, 0, 0); }
+    }
+    .anim-horizontal-sweep {
+      animation: horizontalSweep 0.68s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+    }
+
+    /* =========================================================
+       ESTILO 3: IRIS REVEAL (Apertura Rectangular Minimalista)
+       ========================================================= */
+    @keyframes irisFrame {
+      0% {
+        opacity: 0;
+        clip-path: inset(48% 48% 48% 48%);
+      }
+      38%, 62% {
+        opacity: 1;
+        clip-path: inset(0% 0% 0% 0%);
+      }
+      100% {
+        opacity: 0;
+        clip-path: inset(48% 48% 48% 48%);
+      }
+    }
+    .anim-iris-frame {
+      animation: irisFrame 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* =========================================================
+       ESTILO 4: STUDIO STROBE (Fundido Oscuro + Línea Láser)
+       ========================================================= */
+    @keyframes strobeFade {
+      0% { opacity: 0; }
+      35%, 65% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes laserLineExpand {
+      0% { transform: scaleX(0); opacity: 0; }
+      40% { transform: scaleX(1); opacity: 1; }
+      65% { transform: scaleX(1); opacity: 0.7; }
+      100% { transform: scaleX(0); opacity: 0; }
+    }
+    .anim-strobe-fade {
+      animation: strobeFade 0.66s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .anim-laser-line {
+      animation: laserLineExpand 0.66s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Texto central compartido para las 4 transiciones */
+    @keyframes labelCrispIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0) scale(0.96);
+      }
+      35%, 65% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(0, -8px, 0) scale(1.02);
+      }
+    }
+    .anim-label-crisp {
+      animation: labelCrispIn 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
@@ -222,18 +258,12 @@
   <script type="text/babel">
     const { useState, useEffect, useMemo, useRef } = React;
 
-    // Base URL conectada directamente al repositorio de GitHub y CDN para video
     const IMG_BASE = 'https://raw.githubusercontent.com/contactofeyflow-ship-it/feyflow/main';
     const CDN_BASE = 'https://cdn.jsdelivr.net/gh/contactofeyflow-ship-it/feyflow@main';
-    // Número de WhatsApp de Fe & Flow Chile configurado
     const WHATSAPP_PHONE = '56945394025';
-    // Correo de destino del formulario de contacto
     const CONTACT_EMAIL = 'contacto.feyflow@gmail.com';
-
-    // Tallas disponibles desde la 2 hasta la 3XL
     const SIZE_OPTIONS = ['2', '4', '6', '8', '10', '12', '14', '16', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
 
-    // Hook ligero de aparición al hacer scroll
     const useEditorialReveal = (delayMs = 0) => {
       const ref = useRef(null);
       const [visible, setVisible] = useState(false);
@@ -257,7 +287,6 @@
       return { ref, visible };
     };
 
-    // Componente de texto con revelado tipo cortina (con espacio superior para tildes en Anton)
     const RevealLine = ({ children, delay = 0, className = '' }) => (
       <span className="inline-block overflow-hidden align-bottom pt-2 sm:pt-3 pb-1 -mt-2 sm:-mt-3">
         <span
@@ -520,7 +549,6 @@
               className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
             />
           )}
-          {/* Capas oscuras para asegurar alto contraste del texto */}
           <div className="absolute inset-0 bg-black/75 z-10 pointer-events-none" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/70 z-10 pointer-events-none" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(163,230,53,0.1)_0%,transparent_65%)] z-10 pointer-events-none" />
@@ -530,7 +558,6 @@
               <RevealLine delay={0.08}>ÚNETE AL MOVIMIENTO Y</RevealLine>
             </p>
 
-            {/* Versión móvil */}
             <h1 className="sm:hidden w-full max-w-[24rem] mx-auto font-anton text-white text-[4.55rem] leading-[1.03] tracking-tight uppercase text-center mb-4 drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
               <span className="block text-center">
                 <RevealLine delay={0.22}>VISTE LA</RevealLine>
@@ -540,7 +567,6 @@
               </span>
             </h1>
 
-            {/* Versión escritorio */}
             <h1 className="hidden sm:block font-anton text-white text-6xl md:text-7xl lg:text-8xl leading-none tracking-tight uppercase mb-6 drop-shadow-[0_4px_30px_rgba(0,0,0,0.95)]">
               <RevealLine delay={0.22}>VISTE LA&nbsp;</RevealLine>
               <span className="text-lime-400">
@@ -576,13 +602,64 @@
       );
     };
 
+    // Componente de transición con los 4 estilos urbanos y sobrios
+    const CollectionTransitionOverlay = ({ styleMode, label }) => {
+      if (!label) return null;
+
+      return (
+        <div className="fixed inset-0 z-[200] pointer-events-none flex items-center justify-center overflow-hidden">
+          {styleMode === 'split' && (
+            <>
+              <div className="anim-split-top absolute top-0 inset-x-0 h-1/2 bg-zinc-950 border-b border-lime-400/70 shadow-[0_10px_40px_rgba(0,0,0,0.9)]" />
+              <div className="anim-split-bottom absolute bottom-0 inset-x-0 h-1/2 bg-zinc-950 border-t border-lime-400/70 shadow-[0_-10px_40px_rgba(0,0,0,0.9)]" />
+              <div className="anim-label-crisp relative z-10 px-6 py-2 bg-black/90 border border-zinc-800 rounded-full">
+                <span className="font-anton text-white text-lg sm:text-3xl tracking-[0.22em] uppercase">
+                  {label}
+                </span>
+              </div>
+            </>
+          )}
+
+          {styleMode === 'horizontal' && (
+            <div className="anim-horizontal-sweep w-full h-full bg-zinc-950 border-x-2 border-lime-400 flex flex-col items-center justify-center px-6 text-center">
+              <span className="text-zinc-500 font-anton text-[10px] sm:text-xs tracking-[0.35em] uppercase mb-1.5">
+                FE &amp; FLOW ARCHIVE
+              </span>
+              <p className="anim-label-crisp font-anton text-white text-2xl sm:text-4xl tracking-[0.2em] uppercase">
+                {label}
+              </p>
+            </div>
+          )}
+
+          {styleMode === 'iris' && (
+            <div className="anim-iris-frame w-full h-full bg-black/95 border border-zinc-800 flex flex-col items-center justify-center px-6 text-center">
+              <div className="w-10 h-[1px] bg-lime-400 mb-3" />
+              <p className="anim-label-crisp font-anton text-white text-xl sm:text-4xl tracking-[0.24em] uppercase">
+                {label}
+              </p>
+              <div className="w-10 h-[1px] bg-lime-400 mt-3" />
+            </div>
+          )}
+
+          {styleMode === 'strobe' && (
+            <div className="anim-strobe-fade w-full h-full bg-black flex flex-col items-center justify-center px-6 text-center">
+              <p className="anim-label-crisp font-anton text-white text-xl sm:text-4xl tracking-[0.25em] uppercase mb-3">
+                {label}
+              </p>
+              <div className="anim-laser-line w-48 sm:w-80 h-[1.5px] bg-lime-400 shadow-[0_0_12px_rgba(163,230,53,0.8)]" />
+            </div>
+          )}
+        </div>
+      );
+    };
+
     const ProductCard = ({ product, index, onOpen, onImgError, compact = false, isCollection = false }) => {
       const { ref, visible } = useEditorialReveal((index % 2) * 75);
 
       return (
         <div
           ref={ref}
-          style={isCollection ? { animationDelay: `${0.34 + index * 0.08}s` } : undefined}
+          style={isCollection ? { animationDelay: `${0.32 + index * 0.07}s` } : undefined}
           className={isCollection ? 'animate-collection-card' : `editorial-reveal ${visible ? 'is-visible' : ''}`}
         >
           <div
@@ -597,7 +674,7 @@
             }}
             className={`group h-full flex flex-col bg-zinc-900 rounded-xl sm:rounded-2xl overflow-hidden border transition-all duration-300 cursor-pointer ${
               isCollection
-                ? 'border-lime-400/35 hover:border-lime-400 shadow-[0_10px_28px_-12px_rgba(163,230,53,0.2)] hover:shadow-[0_14px_34px_-10px_rgba(163,230,53,0.38)] hover:-translate-y-2'
+                ? 'border-zinc-700/80 hover:border-lime-400 hover:shadow-[0_14px_30px_-10px_rgba(163,230,53,0.28)] hover:-translate-y-1.5'
                 : 'border-zinc-800 hover:border-lime-400 hover:shadow-[0_12px_30px_-10px_rgba(163,230,53,0.28)] hover:-translate-y-1.5'
             }`}
           >
@@ -617,7 +694,7 @@
               <h2 className={`text-white font-anton ${compact ? 'text-sm sm:text-base mb-2' : 'text-sm sm:text-lg mb-2 sm:mb-2.5'} leading-tight`}>
                 {product.quote}
               </h2>
-              <div className={`mt-auto flex items-center justify-between gap-1 pt-2 border-t border-zinc-900`}>
+              <div className="mt-auto flex items-center justify-between gap-1 pt-2 border-t border-zinc-900">
                 <span className={`text-zinc-300 font-anton ${compact ? 'text-[10px] sm:text-xs' : 'text-[10px] sm:text-sm'} tracking-wide shrink-0`}>
                   {product.price}
                 </span>
@@ -646,6 +723,7 @@
       const nuevaVidaIds = ['01', '02', '03'];
       const gloriaIds = ['01', '02', '03', '04', '05'];
       const [activeCollection, setActiveCollection] = useState(null);
+      const [transitionStyle, setTransitionStyle] = useState('split');
       const [shutterLabel, setShutterLabel] = useState('');
       const [bannerBg, setBannerBg] = useState(`${IMG_BASE}/${encodeURIComponent('FONDO-CARD-COLECCIÓN_2.jpg')}`);
       const [bannerDesign, setBannerDesign] = useState(`${IMG_BASE}/${encodeURIComponent('DISEÑO-COLECCIÓN.png')}`);
@@ -678,17 +756,16 @@
 
       const closeProductModal = () => setSelectedProduct(null);
 
-      // Transición exclusiva "Vault Shutter" para entrar/salir de Colecciones
       const triggerCollectionTransition = (targetCollection, label) => {
         if (shutterLabel) return;
         setShutterLabel(label);
         setTimeout(() => {
           setActiveCollection(targetCollection);
           window.scrollTo({ top: 0, behavior: 'instant' });
-        }, 340);
+        }, 310);
         setTimeout(() => {
           setShutterLabel('');
-        }, 800);
+        }, 740);
       };
 
       const handleOpenCollection = (colId) => {
@@ -905,28 +982,54 @@
         }
       ];
 
+      const transitionPresets = [
+        { id: 'split', label: '1. Obturador' },
+        { id: 'horizontal', label: '2. Barrido' },
+        { id: 'iris', label: '3. Marco' },
+        { id: 'strobe', label: '4. Láser' }
+      ];
+
       return (
         <div className="flex-1 w-full py-6 sm:py-24 px-4 sm:px-6 relative overflow-hidden">
-          {/* Cortina láser vertical al transicionar entre Catálogo y Colecciones */}
-          {shutterLabel && (
-            <div className="fixed inset-0 z-[200] pointer-events-none flex items-center justify-center overflow-hidden">
-              <div className="animate-collection-shutter w-full h-full bg-zinc-950 border-y-4 border-lime-400 shadow-[0_0_70px_rgba(163,230,53,0.5)] flex flex-col items-center justify-center px-6 text-center">
-                <span className="text-lime-400 font-anton text-xs sm:text-sm tracking-[0.35em] uppercase mb-2 opacity-85">
-                  FE &amp; FLOW VAULT
-                </span>
-                <p className="animate-shutter-text font-anton text-white text-2xl sm:text-5xl uppercase">
-                  {shutterLabel}
-                </p>
-              </div>
-            </div>
-          )}
+          <CollectionTransitionOverlay styleMode={transitionStyle} label={shutterLabel} />
 
-          {/* Iluminación ambiental exclusiva cuando se está dentro de una Colección */}
           {activeCollection && (
-            <div className="absolute top-0 inset-x-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(163,230,53,0.14)_0%,transparent_70%)] pointer-events-none z-0" />
+            <div className="absolute top-0 inset-x-0 h-[380px] bg-[radial-gradient(ellipse_at_top,rgba(163,230,53,0.1)_0%,transparent_70%)] pointer-events-none z-0" />
           )}
 
           <div className="max-w-7xl mx-auto relative z-10 pb-24 sm:pb-0">
+            {/* Barra temporal para que pruebes los 4 estilos de transición */}
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-5 sm:mb-7 bg-zinc-950/90 border border-zinc-800 rounded-2xl px-3.5 py-2">
+              <span className="text-[11px] sm:text-xs text-zinc-400 uppercase tracking-widest font-medium">
+                Probar transición de colección:
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {transitionPresets.map((preset) => {
+                  const active = transitionStyle === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        setTransitionStyle(preset.id);
+                        triggerCollectionTransition(
+                          activeCollection || 'nueva-vida-01',
+                          activeCollection ? 'CATÁLOGO • DROPS' : 'VISTA PREVIA • TRANSICIÓN'
+                        );
+                      }}
+                      className={`px-2.5 py-1 rounded-lg font-anton text-[11px] sm:text-xs tracking-wider transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-lime-400 text-black'
+                          : 'bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-white'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {activeCollection === 'nueva-vida-01' ? (
               <div key="view-nueva-vida">
                 <div className="mb-6 sm:mb-8">
@@ -941,12 +1044,9 @@
                 </div>
 
                 <div className="text-center mb-8 sm:mb-12">
-                  <div className="inline-flex items-center gap-2 bg-lime-400/10 border border-lime-400/40 rounded-full px-4 py-1 mb-3">
-                    <span className="w-2 h-2 rounded-full bg-lime-400 animate-ping" />
-                    <span className="text-lime-400 font-anton text-[11px] sm:text-xs tracking-[0.25em] uppercase">
-                      EDICIÓN LIMITADA • COLECCIÓN EXCLUSIVA
-                    </span>
-                  </div>
+                  <span className="text-lime-400 font-anton text-xs sm:text-sm tracking-[0.28em] uppercase block mb-2">
+                    EDICIÓN LIMITADA • COLECCIÓN EXCLUSIVA
+                  </span>
                   <h1 className="font-anton text-white text-3xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
                     <RevealLine delay={0.18}>COLECCIÓN&nbsp;</RevealLine>
                     <span className="text-lime-400">
@@ -982,12 +1082,9 @@
                 </div>
 
                 <div className="text-center mb-8 sm:mb-12">
-                  <div className="inline-flex items-center gap-2 bg-lime-400/10 border border-lime-400/40 rounded-full px-4 py-1 mb-3">
-                    <span className="w-2 h-2 rounded-full bg-lime-400 animate-ping" />
-                    <span className="text-lime-400 font-anton text-[11px] sm:text-xs tracking-[0.25em] uppercase">
-                      EDICIÓN LIMITADA • COLECCIÓN EXCLUSIVA
-                    </span>
-                  </div>
+                  <span className="text-lime-400 font-anton text-xs sm:text-sm tracking-[0.28em] uppercase block mb-2">
+                    EDICIÓN LIMITADA • COLECCIÓN EXCLUSIVA
+                  </span>
                   <h1 className="font-anton text-white text-3xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
                     <RevealLine delay={0.18}>COLECCIÓN&nbsp;</RevealLine>
                     <span className="text-lime-400">
@@ -996,7 +1093,6 @@
                   </h1>
                 </div>
 
-                {/* En PC caen las 5 cards en una sola fila (lg:grid-cols-5) */}
                 <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-5 lg:gap-4">
                   {gloriaProducts.map((product, idx) => (
                     <ProductCard
@@ -1206,7 +1302,6 @@
                       </div>
                     </div>
 
-                    {/* Selector de Tallas (2 a 3XL) */}
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <p className="text-zinc-300 text-xs uppercase tracking-widest font-semibold">
