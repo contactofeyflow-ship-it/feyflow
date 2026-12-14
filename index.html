@@ -23,137 +23,109 @@
       overflow-x: hidden;
     }
 
-    /* 1. Flicker cinemático de letras */
-    @keyframes letterFlicker {
+    /* 1. Revelado tipo persiana desde abajo (Mask Slide Up) */
+    @keyframes maskSlideUp {
       0% {
         opacity: 0;
-        filter: brightness(2.2);
-        transform: translateY(8px);
-      }
-      25% {
-        opacity: 1;
-      }
-      45% {
-        opacity: 0.15;
-      }
-      70% {
-        opacity: 1;
-        filter: brightness(1.5);
-      }
-      85% {
-        opacity: 0.55;
+        transform: translate3d(0, 105%, 0) skewY(2deg);
       }
       100% {
         opacity: 1;
-        filter: brightness(1);
-        transform: translateY(0);
+        transform: translate3d(0, 0%, 0) skewY(0deg);
       }
     }
-    .animate-letter-flicker {
+    .animate-mask-up {
+      display: inline-block;
       opacity: 0;
-      animation: letterFlicker 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: maskSlideUp 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* 2. Resplandor neón pulsante para títulos */
-    @keyframes neonPulse {
-      0%, 100% {
-        text-shadow: 0 0 18px rgba(163, 230, 53, 0.35), 0 0 42px rgba(163, 230, 53, 0.15);
-      }
-      50% {
-        text-shadow: 0 0 26px rgba(163, 230, 53, 0.65), 0 0 58px rgba(163, 230, 53, 0.3);
-      }
-    }
-    .animate-neon-pulse {
-      animation: neonPulse 3.2s ease-in-out infinite;
-    }
-
-    /* 3. Onda expansiva en botones principales (CTA) */
-    @keyframes ctaRipple {
-      0% {
-        box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.6), 0 0 26px rgba(163, 230, 53, 0.3);
-      }
-      70% {
-        box-shadow: 0 0 0 14px rgba(163, 230, 53, 0), 0 0 32px rgba(163, 230, 53, 0.4);
-      }
-      100% {
-        box-shadow: 0 0 0 0 rgba(163, 230, 53, 0), 0 0 26px rgba(163, 230, 53, 0.3);
-      }
-    }
-    .animate-cta-ripple {
-      animation: ctaRipple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-
-    /* 4. Entrada con rebote elástico (Spring Pop) */
-    @keyframes springPop {
+    /* 2. Enfoque cinemático (Blur-to-Sharp) */
+    @keyframes cinematicFocus {
       0% {
         opacity: 0;
-        transform: scale(0.92) translateY(18px);
-      }
-      70% {
-        opacity: 1;
-        transform: scale(1.01) translateY(-2px);
+        filter: blur(8px);
+        transform: translate3d(0, 14px, 0);
       }
       100% {
         opacity: 1;
-        transform: scale(1) translateY(0);
+        filter: blur(0px);
+        transform: translate3d(0, 0, 0);
       }
     }
-    .animate-spring-pop {
-      animation: springPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* 5. Destello diagonal en tarjetas (solo desktop con hover) */
-    @media (hover: hover) {
-      .card-sheen {
-        position: relative;
-        overflow: hidden;
-      }
-      .card-sheen::after {
-        content: '';
-        position: absolute;
-        top: -50%;
-        left: -130%;
-        width: 65%;
-        height: 200%;
-        background: linear-gradient(
-          to right,
-          rgba(255, 255, 255, 0) 0%,
-          rgba(163, 230, 53, 0.14) 50%,
-          rgba(255, 255, 255, 0) 100%
-        );
-        transform: rotate(25deg);
-        transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-        pointer-events: none;
-        z-index: 20;
-      }
-      .card-sheen:hover::after {
-        left: 160%;
-      }
+    .animate-cinematic-focus {
+      opacity: 0;
+      animation: cinematicFocus 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* 6. Flotación suave para banner destacado */
-    @keyframes gentleFloat {
+    /* 3. Respiración sutil en imágenes (Ken Burns suave) */
+    @keyframes slowBreath {
       0%, 100% {
-        transform: translateY(0px);
+        transform: scale(1);
       }
       50% {
-        transform: translateY(-5px);
+        transform: scale(1.045);
       }
     }
-    .animate-gentle-float {
-      animation: gentleFloat 4.5s ease-in-out infinite;
+    .animate-slow-breath {
+      animation: slowBreath 9s ease-in-out infinite;
     }
 
-    /* 7. Scroll Reveal escalonado */
-    .reveal-item {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    /* 4. Destello metálico que recorre el botón CTA */
+    @keyframes buttonGlint {
+      0% {
+        transform: translateX(-140%) skewX(-20deg);
+      }
+      35%, 100% {
+        transform: translateX(260%) skewX(-20deg);
+      }
     }
-    .reveal-item.is-visible {
+    .btn-glint {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-glint::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.55),
+        transparent
+      );
+      animation: buttonGlint 3.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      pointer-events: none;
+    }
+
+    /* 5. Aparición limpia en cascada al hacer scroll */
+    .editorial-reveal {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .editorial-reveal.is-visible {
       opacity: 1;
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* 6. Modal con apertura suave de escala */
+    @keyframes modalScaleIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.95) translate3d(0, 12px, 0);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translate3d(0, 0, 0);
+      }
+    }
+    .animate-modal-in {
+      animation: modalScaleIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
@@ -170,8 +142,8 @@
     // Correo de destino del formulario de contacto
     const CONTACT_EMAIL = 'contacto.feyflow@gmail.com';
 
-    // Hook para animar elementos al entrar en pantalla (Scroll Reveal)
-    const useScrollReveal = (delayMs = 0) => {
+    // Hook ligero de aparición al hacer scroll
+    const useEditorialReveal = (delayMs = 0) => {
       const ref = useRef(null);
       const [visible, setVisible] = useState(false);
 
@@ -194,50 +166,17 @@
       return { ref, visible };
     };
 
-    // Contenedor con inclinación 3D solo en dispositivos con mouse (sin lag en móvil)
-    const TiltCard = ({ children, className = '', onClick, role, tabIndex, onKeyDown }) => {
-      const cardRef = useRef(null);
-      const [tiltStyle, setTiltStyle] = useState({});
-
-      const handleMouseMove = (e) => {
-        if (window.matchMedia('(pointer: coarse)').matches) return;
-        const el = cardRef.current;
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width;
-        const y = (e.clientY - rect.top) / rect.height;
-        const rotateX = (0.5 - y) * 9;
-        const rotateY = (x - 0.5) * 9;
-        setTiltStyle({
-          transform: `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`,
-          transition: 'transform 0.1s ease-out'
-        });
-      };
-
-      const handleMouseLeave = () => {
-        if (window.matchMedia('(pointer: coarse)').matches) return;
-        setTiltStyle({
-          transform: 'perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)',
-          transition: 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)'
-        });
-      };
-
-      return (
-        <div
-          ref={cardRef}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-          style={tiltStyle}
-          onClick={onClick}
-          role={role}
-          tabIndex={tabIndex}
-          onKeyDown={onKeyDown}
-          className={className}
+    // Componente de texto con revelado tipo cortina
+    const RevealLine = ({ children, delay = 0, className = '' }) => (
+      <span className="inline-block overflow-hidden align-bottom pb-1">
+        <span
+          style={{ animationDelay: `${delay}s` }}
+          className={`animate-mask-up ${className}`}
         >
           {children}
-        </div>
-      );
-    };
+        </span>
+      </span>
+    );
 
     const Icons = {
       Home: ({ className = 'w-5 h-5' }) => (
@@ -373,20 +312,6 @@
       { id: 'oversize-tee', category: 'polera', categoryLabel: 'Polera', name: 'Oversize Fit', detail: 'Hombro caído y calce holgado', price: 17990, priceFormatted: '$17.990' }
     ];
 
-    const FlickerText = ({ text, startDelay = 0, step = 0.032, className = '' }) => (
-      <span className={className} aria-label={text}>
-        {text.split('').map((char, idx) => (
-          <span
-            key={idx}
-            className="inline-block animate-letter-flicker"
-            style={{ animationDelay: `${(startDelay + idx * step).toFixed(3)}s` }}
-          >
-            {char === ' ' ? '\u00A0' : char}
-          </span>
-        ))}
-      </span>
-    );
-
     const BrandLogo = ({ repoLogoUrl, repoLoaded, className = 'h-12 w-auto', onClick }) => {
       const [fallbackIdx, setFallbackIdx] = useState(0);
       const candidates = [
@@ -470,32 +395,34 @@
             className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
           />
           <div className="absolute inset-0 bg-black/75 z-10 pointer-events-none" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(163,230,53,0.12)_0%,transparent_65%)] z-10 pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(163,230,53,0.1)_0%,transparent_65%)] z-10 pointer-events-none" />
 
           <div className="relative z-20 max-w-5xl mx-auto text-center flex flex-col items-center pt-16 pb-20 sm:py-0">
             <p className="font-anton text-lime-400 tracking-[0.22em] text-xs sm:text-xl md:text-2xl mb-2.5 sm:mb-4 uppercase">
-              <FlickerText text="ÚNETE AL MOVIMIENTO Y" startDelay={0.05} step={0.028} />
+              <RevealLine delay={0.08}>ÚNETE AL MOVIMIENTO Y</RevealLine>
             </p>
 
+            {/* Versión móvil */}
             <h1 className="sm:hidden w-full max-w-[24rem] mx-auto font-anton text-white text-[4.55rem] leading-[1.03] tracking-tight uppercase text-center mb-4 drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
               <span className="block text-center">
-                <FlickerText text="VISTE LA" startDelay={0.65} step={0.035} />
+                <RevealLine delay={0.22}>VISTE LA</RevealLine>
               </span>
-              <span className="block text-lime-400 mt-1 text-center animate-neon-pulse">
-                <FlickerText text="ETERNIDAD" startDelay={0.95} step={0.035} />
+              <span className="block text-lime-400 mt-1 text-center">
+                <RevealLine delay={0.36}>ETERNIDAD</RevealLine>
               </span>
             </h1>
 
+            {/* Versión escritorio */}
             <h1 className="hidden sm:block font-anton text-white text-6xl md:text-7xl lg:text-8xl leading-none tracking-tight uppercase mb-6 drop-shadow-[0_4px_30px_rgba(0,0,0,0.9)]">
-              <FlickerText text="VISTE LA " startDelay={0.65} step={0.035} />
-              <span className="text-lime-400 animate-neon-pulse">
-                <FlickerText text="ETERNIDAD" startDelay={0.95} step={0.035} />
+              <RevealLine delay={0.22}>VISTE LA&nbsp;</RevealLine>
+              <span className="text-lime-400">
+                <RevealLine delay={0.36}>ETERNIDAD</RevealLine>
               </span>
             </h1>
 
             <div
-              style={{ textWrap: 'balance', animationDelay: '1.2s' }}
-              className="opacity-0 animate-spring-pop text-zinc-200 text-[11px] sm:text-base md:text-lg max-w-[21.5rem] sm:max-w-[46rem] mx-auto leading-relaxed mb-6 sm:mb-9 font-light space-y-2.5 sm:space-y-3 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]"
+              style={{ textWrap: 'balance', animationDelay: '0.52s' }}
+              className="animate-cinematic-focus text-zinc-200 text-[11px] sm:text-base md:text-lg max-w-[21.5rem] sm:max-w-[46rem] mx-auto leading-relaxed mb-6 sm:mb-9 font-light space-y-2.5 sm:space-y-3 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]"
             >
               <p>
                 El flow se lleva en la sangre; la fe, en el corazón. Nacimos con la visión de expandir el Reino de Dios más allá de las cuatro paredes de una iglesia. Cada textura, cada fit y cada diseño está pensado para que tu ropa hable{' '}
@@ -507,11 +434,11 @@
               </p>
             </div>
 
-            <div style={{ animationDelay: '1.45s' }} className="opacity-0 animate-spring-pop">
+            <div style={{ animationDelay: '0.68s' }} className="animate-cinematic-focus">
               <button
                 type="button"
                 onClick={() => onNavigate('catalog')}
-                className="bg-lime-400 hover:bg-lime-300 text-black font-anton text-base sm:text-xl tracking-wider px-8 sm:px-10 py-3.5 sm:py-4 rounded-full animate-cta-ripple hover:scale-105 active:scale-95 transition-transform duration-300 cursor-pointer"
+                className="btn-glint bg-lime-400 hover:bg-lime-300 text-black font-anton text-base sm:text-xl tracking-wider px-8 sm:px-10 py-3.5 sm:py-4 rounded-full shadow-[0_0_28px_rgba(163,230,53,0.35)] hover:scale-105 active:scale-95 transition-transform duration-300 cursor-pointer"
               >
                 EXPLORA NUESTRO CATÁLOGO
               </button>
@@ -522,14 +449,14 @@
     };
 
     const ProductCard = ({ product, index, onOpen, onImgError }) => {
-      const { ref, visible } = useScrollReveal((index % 2) * 70);
+      const { ref, visible } = useEditorialReveal((index % 2) * 75);
 
       return (
         <div
           ref={ref}
-          className={`reveal-item ${visible ? 'is-visible' : ''}`}
+          className={`editorial-reveal ${visible ? 'is-visible' : ''}`}
         >
-          <TiltCard
+          <div
             onClick={() => onOpen(product)}
             role="button"
             tabIndex={0}
@@ -539,7 +466,7 @@
                 onOpen(product);
               }
             }}
-            className="card-sheen group h-full flex flex-col bg-zinc-900 rounded-xl sm:rounded-2xl overflow-hidden border border-zinc-800 hover:border-lime-400/80 transition-colors shadow-xl cursor-pointer"
+            className="group h-full flex flex-col bg-zinc-900 rounded-xl sm:rounded-2xl overflow-hidden border border-zinc-800 hover:border-lime-400 hover:shadow-[0_12px_30px_-10px_rgba(163,230,53,0.28)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer"
           >
             <div className="relative aspect-[4/3] overflow-hidden bg-zinc-900/90 p-1.5 sm:p-2 pb-0">
               <img
@@ -547,7 +474,7 @@
                 alt={product.title}
                 loading="lazy"
                 onError={(e) => onImgError(e, product.id)}
-                className="w-full h-full object-cover rounded-lg sm:rounded-xl transition-transform duration-500 ease-out group-hover:scale-110"
+                className="w-full h-full object-cover rounded-lg sm:rounded-xl transition-transform duration-500 ease-out group-hover:scale-108"
               />
             </div>
             <div className="p-2.5 sm:p-4 flex flex-col flex-1 bg-zinc-950">
@@ -561,14 +488,14 @@
                     e.stopPropagation();
                     onOpen(product);
                   }}
-                  className="inline-flex items-center justify-center gap-1 sm:gap-1.5 bg-white text-black px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-anton text-[11px] sm:text-sm tracking-wider whitespace-nowrap shrink-0 group-hover:bg-lime-400 hover:scale-105 active:scale-95 transition-all duration-300 shadow-md cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1 sm:gap-1.5 bg-white text-black px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-anton text-[11px] sm:text-sm tracking-wider whitespace-nowrap shrink-0 group-hover:bg-lime-400 active:scale-95 transition-colors duration-300 shadow-md cursor-pointer"
                 >
                   <span>VER MÁS</span>
-                  <Icons.Eye className="w-3 h-3 sm:w-4 sm:h-4 shrink-0 transition-transform duration-300 group-hover:rotate-12" />
+                  <Icons.Eye className="w-3 h-3 sm:w-4 sm:h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" />
                 </button>
               </div>
             </div>
-          </TiltCard>
+          </div>
         </div>
       );
     };
@@ -690,15 +617,15 @@
           <div className="max-w-7xl mx-auto relative z-10 pb-24 sm:pb-0">
             <div className="text-center mb-6 sm:mb-10">
               <h1 className="font-anton text-white text-2xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-tight">
-                <FlickerText text="ELEVA TU ESTILO CON LO QUE " startDelay={0.05} step={0.02} />
-                <span className="text-lime-400 animate-neon-pulse">
-                  <FlickerText text="TENEMOS PARA TI" startDelay={0.55} step={0.025} />
+                <RevealLine delay={0.05}>ELEVA TU ESTILO CON LO QUE&nbsp;</RevealLine>
+                <span className="text-lime-400">
+                  <RevealLine delay={0.2}>TENEMOS PARA TI</RevealLine>
                 </span>
               </h1>
             </div>
 
-            <div className="max-w-4xl mx-auto mb-8 sm:mb-14 animate-spring-pop">
-              <div className="card-sheen animate-gentle-float relative w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-zinc-700/60 shadow-2xl bg-gradient-to-r from-zinc-400 via-zinc-200 to-zinc-100">
+            <div style={{ animationDelay: '0.28s' }} className="max-w-4xl mx-auto mb-8 sm:mb-14 animate-cinematic-focus">
+              <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-zinc-700/60 shadow-2xl bg-gradient-to-r from-zinc-400 via-zinc-200 to-zinc-100">
                 {bgLoaded && (
                   <img src={bannerBg} alt="" onError={() => setBgLoaded(false)} className="absolute inset-0 w-full h-full object-cover z-0" />
                 )}
@@ -712,13 +639,13 @@
                     </p>
                   </div>
 
-                  <div className="w-[54%] sm:w-[55%] flex items-center justify-end">
+                  <div className="w-[54%] sm:w-[55%] flex items-center justify-end overflow-hidden">
                     {designLoaded && (
                       <img
                         src={bannerDesign}
                         alt="Colección Nueva Vida 01"
                         onError={() => setDesignLoaded(false)}
-                        className="w-full max-h-[115px] sm:max-h-[185px] object-contain rounded-xl drop-shadow-md transition-transform duration-500 hover:scale-105"
+                        className="w-full max-h-[115px] sm:max-h-[185px] object-contain rounded-xl drop-shadow-md animate-slow-breath"
                       />
                     )}
                   </div>
@@ -745,14 +672,14 @@
               onClick={closeProductModal}
             >
               <div
-                className="animate-spring-pop relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto bg-zinc-950 border border-zinc-800 rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-7"
+                className="animate-modal-in relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto bg-zinc-950 border border-zinc-800 rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-7"
                 onClick={(e) => e.stopPropagation()}
               >
                 <button
                   type="button"
                   onClick={closeProductModal}
                   aria-label="Cerrar ventana"
-                  className="absolute top-3 right-3 sm:top-5 sm:right-5 z-20 w-9 h-9 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-black hover:bg-lime-400 hover:border-lime-400 hover:rotate-90 flex items-center justify-center transition-all duration-300 cursor-pointer"
+                  className="absolute top-3 right-3 sm:top-5 sm:right-5 z-20 w-9 h-9 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-black hover:bg-lime-400 hover:border-lime-400 flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <Icons.X className="w-5 h-5" />
                 </button>
@@ -778,7 +705,7 @@
                       </div>
                       {activeVariant && (
                         <div className="md:mt-2 text-right md:text-left">
-                          <span className="font-anton text-lime-400 text-2xl sm:text-3xl tracking-wide animate-neon-pulse">
+                          <span className="font-anton text-lime-400 text-2xl sm:text-3xl tracking-wide">
                             {activeVariant.priceFormatted}
                           </span>
                         </div>
@@ -805,11 +732,11 @@
                               aria-pressed={isSelected}
                               className={`aspect-square flex flex-col items-center justify-between text-center p-2.5 sm:p-3 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
                                 isSelected
-                                  ? 'bg-lime-400/15 border-lime-400 text-lime-400 shadow-[0_0_20px_rgba(163,230,53,0.22)] ring-1 ring-lime-400/50 scale-[1.03]'
+                                  ? 'bg-lime-400/15 border-lime-400 text-lime-400 shadow-[0_0_20px_rgba(163,230,53,0.22)] ring-1 ring-lime-400/50'
                                   : 'bg-zinc-900/70 border-zinc-800 text-zinc-300 hover:border-zinc-600 hover:text-white'
                               }`}
                             >
-                              <GarmentIcon type={opt.id} className={`w-10 h-10 sm:w-12 sm:h-12 shrink-0 mt-0.5 transition-transform duration-300 ${isSelected ? 'scale-110' : ''}`} />
+                              <GarmentIcon type={opt.id} className={`w-10 h-10 sm:w-12 sm:h-12 shrink-0 mt-0.5 transition-transform duration-200 ${isSelected ? 'scale-110' : ''}`} />
                               <div className="my-1">
                                 <span className="font-anton text-xs sm:text-sm tracking-wide text-white block leading-tight">
                                   {opt.name}
@@ -845,11 +772,11 @@
                               aria-pressed={isSelected}
                               className={`min-h-[125px] sm:min-h-[140px] flex flex-col items-center justify-between text-center p-2.5 sm:p-3.5 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
                                 isSelected
-                                  ? 'bg-lime-400/15 border-lime-400 text-lime-400 shadow-[0_0_20px_rgba(163,230,53,0.22)] ring-1 ring-lime-400/50 scale-[1.03]'
+                                  ? 'bg-lime-400/15 border-lime-400 text-lime-400 shadow-[0_0_20px_rgba(163,230,53,0.22)] ring-1 ring-lime-400/50'
                                   : 'bg-zinc-900/70 border-zinc-800 text-zinc-300 hover:border-zinc-600 hover:text-white'
                               }`}
                             >
-                              <GarmentIcon type={opt.id} className={`w-10 h-10 sm:w-12 sm:h-12 shrink-0 transition-transform duration-300 ${isSelected ? 'scale-110' : ''}`} />
+                              <GarmentIcon type={opt.id} className={`w-10 h-10 sm:w-12 sm:h-12 shrink-0 transition-transform duration-200 ${isSelected ? 'scale-110' : ''}`} />
                               <div className="my-1">
                                 <span className="font-anton text-xs sm:text-sm tracking-wide text-white block leading-tight">
                                   {opt.name}
@@ -886,7 +813,7 @@
                         type="button"
                         disabled={!activeVariant}
                         onClick={handleWhatsAppOrder}
-                        className="w-full flex items-center justify-center gap-2.5 bg-lime-400 hover:bg-lime-300 disabled:bg-zinc-800 disabled:text-zinc-500 text-black font-anton text-base sm:text-lg tracking-wider py-3.5 px-6 rounded-xl transition-all duration-300 hover:scale-[1.02] active:scale-95 animate-cta-ripple cursor-pointer disabled:cursor-not-allowed"
+                        className="btn-glint w-full flex items-center justify-center gap-2.5 bg-lime-400 hover:bg-lime-300 disabled:bg-zinc-800 disabled:text-zinc-500 text-black font-anton text-base sm:text-lg tracking-wider py-3.5 px-6 rounded-xl transition-transform duration-300 hover:scale-[1.01] active:scale-95 shadow-[0_0_25px_rgba(163,230,53,0.25)] cursor-pointer disabled:cursor-not-allowed"
                       >
                         <Icons.MessageCircle className="w-5 h-5 shrink-0" />
                         <span>AGENDAR Y COMPRAR POR WHATSAPP</span>
@@ -926,7 +853,7 @@
       const [primaryIdx, setPrimaryIdx] = useState(0);
       const [hoverIdx, setHoverIdx] = useState(0);
       const [hoverReady, setHoverReady] = useState(false);
-      const { ref, visible } = useScrollReveal(index * 90);
+      const { ref, visible } = useEditorialReveal(index * 90);
 
       const prefixes = member.prefixes || [member.filePrefix];
       const primaryCandidates = useMemo(() => buildMemberCandidates(prefixes, 1, primaryRepoUrl), [primaryRepoUrl, member.id]);
@@ -942,8 +869,8 @@
       }, [hoverRepoUrl]);
 
       return (
-        <div ref={ref} className={`reveal-item ${visible ? 'is-visible' : ''}`}>
-          <TiltCard className="card-sheen group w-[252px] max-w-full h-full flex flex-col bg-zinc-950/70 border border-lime-400/30 hover:border-lime-400 rounded-2xl p-3.5 transition-colors duration-200 hover:bg-zinc-900/60 hover:shadow-[0_0_26px_rgba(163,230,53,0.22)]">
+        <div ref={ref} className={`editorial-reveal ${visible ? 'is-visible' : ''}`}>
+          <div className="group w-[252px] max-w-full h-full flex flex-col bg-zinc-950/70 border border-lime-400/30 hover:border-lime-400 rounded-2xl p-3.5 transition-all duration-300 hover:-translate-y-1.5 hover:bg-zinc-900/60 hover:shadow-[0_12px_28px_-8px_rgba(163,230,53,0.22)]">
             <div className="relative w-full h-[280px] rounded-xl overflow-hidden bg-zinc-900/70 mb-4 shrink-0">
               {!primaryRepoUrl && !repoLoaded ? (
                 <div className="w-full h-full animate-pulse bg-zinc-900" />
@@ -972,7 +899,7 @@
                         setHoverReady(false);
                         if (hoverIdx + 1 < hoverCandidates.length) setHoverIdx((prev) => prev + 1);
                       }}
-                      className={`absolute inset-0 w-full h-full object-cover object-top rounded-xl opacity-0 transition-all duration-300 pointer-events-none ${hoverReady ? 'group-hover:opacity-100 group-hover:scale-105' : ''}`}
+                      className={`absolute inset-0 w-full h-full object-cover object-top rounded-xl opacity-0 transition-opacity duration-300 pointer-events-none ${hoverReady ? 'group-hover:opacity-100' : ''}`}
                     />
                   )}
                 </>
@@ -1003,7 +930,7 @@
                 {member.quote}
               </p>
             </div>
-          </TiltCard>
+          </div>
         </div>
       );
     };
@@ -1074,9 +1001,9 @@
           <div className="max-w-6xl mx-auto pb-24 sm:pb-0">
             <div className="text-center mb-10 sm:mb-14">
               <h1 className="font-anton text-white text-4xl sm:text-6xl uppercase tracking-wide">
-                <FlickerText text="CONOCE AL " startDelay={0.05} step={0.03} />
-                <span className="text-lime-400 animate-neon-pulse">
-                  <FlickerText text="EQUIPO" startDelay={0.35} step={0.035} />
+                <RevealLine delay={0.05}>CONOCE AL&nbsp;</RevealLine>
+                <span className="text-lime-400">
+                  <RevealLine delay={0.2}>EQUIPO</RevealLine>
                 </span>
               </h1>
             </div>
@@ -1142,18 +1069,18 @@
         <section className="flex-1 w-full py-8 sm:py-24 px-4 sm:px-6">
           <div className="max-w-2xl mx-auto pb-24 sm:pb-0">
             <div className="text-center mb-8 sm:mb-12">
-              <h1 className="font-anton text-white text-4xl sm:text-6xl uppercase tracking-tight mb-3 animate-neon-pulse">
-                <FlickerText text="CONTÁCTANOS" startDelay={0.05} step={0.03} />
+              <h1 className="font-anton text-white text-4xl sm:text-6xl uppercase tracking-tight mb-3">
+                <RevealLine delay={0.05}>CONTÁCTANOS</RevealLine>
               </h1>
-              <p style={{ animationDelay: '0.35s' }} className="opacity-0 animate-spring-pop text-zinc-400 text-sm sm:text-base max-w-lg mx-auto">
+              <p style={{ animationDelay: '0.2s' }} className="animate-cinematic-focus text-zinc-400 text-sm sm:text-base max-w-lg mx-auto">
                 ¿Tienes dudas sobre tallas, pedidos o colaboraciones? Completa el formulario y te responderemos a la brevedad.
               </p>
             </div>
 
-            <div style={{ animationDelay: '0.2s' }} className="opacity-0 animate-spring-pop bg-zinc-950 border border-zinc-800 rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <div style={{ animationDelay: '0.28s' }} className="animate-cinematic-focus bg-zinc-950 border border-zinc-800 rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-2xl">
               {submitted ? (
-                <div className="animate-spring-pop min-h-[280px] flex flex-col items-center justify-center text-center p-4">
-                  <div className="w-14 h-14 rounded-full bg-lime-400/15 border border-lime-400 text-lime-400 flex items-center justify-center mb-4 animate-cta-ripple">
+                <div className="animate-modal-in min-h-[280px] flex flex-col items-center justify-center text-center p-4">
+                  <div className="w-14 h-14 rounded-full bg-lime-400/15 border border-lime-400 text-lime-400 flex items-center justify-center mb-4">
                     <Icons.Send className="w-6 h-6" />
                   </div>
                   <h3 className="font-anton text-white text-2xl sm:text-3xl tracking-wide mb-2">
@@ -1231,7 +1158,7 @@
                   <button
                     type="submit"
                     disabled={sending}
-                    className="w-full flex items-center justify-center gap-2 bg-lime-400 hover:bg-lime-300 disabled:bg-zinc-700 disabled:text-zinc-300 text-black font-anton text-base sm:text-lg tracking-wider py-3.5 rounded-xl transition-all hover:scale-[1.01] active:scale-95 animate-cta-ripple cursor-pointer disabled:cursor-wait"
+                    className="btn-glint w-full flex items-center justify-center gap-2 bg-lime-400 hover:bg-lime-300 disabled:bg-zinc-700 disabled:text-zinc-300 text-black font-anton text-base sm:text-lg tracking-wider py-3.5 rounded-xl transition-transform hover:scale-[1.01] active:scale-95 shadow-[0_0_24px_rgba(163,230,53,0.25)] cursor-pointer disabled:cursor-wait"
                   >
                     <Icons.Send className="w-4 h-4" />
                     <span>{sending ? 'ENVIANDO...' : 'ENVIAR MENSAJE'}</span>
