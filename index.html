@@ -154,6 +154,66 @@
     .animate-modal-in {
       animation: modalScaleIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+
+    /* 8. Transición exclusiva "Vault Shutter" al entrar a Colecciones */
+    @keyframes collectionShutter {
+      0% {
+        transform: translate3d(0, 100%, 0);
+      }
+      36% {
+        transform: translate3d(0, 0%, 0);
+      }
+      62% {
+        transform: translate3d(0, 0%, 0);
+      }
+      100% {
+        transform: translate3d(0, -100%, 0);
+      }
+    }
+    .animate-collection-shutter {
+      animation: collectionShutter 0.78s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+    }
+
+    @keyframes shutterTextZoom {
+      0% {
+        opacity: 0;
+        transform: scale(0.86);
+        letter-spacing: 0.45em;
+      }
+      42% {
+        opacity: 1;
+        transform: scale(1);
+        letter-spacing: 0.22em;
+      }
+      65% {
+        opacity: 1;
+        transform: scale(1.03);
+        letter-spacing: 0.22em;
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.1);
+      }
+    }
+    .animate-shutter-text {
+      animation: shutterTextZoom 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 9. Entrada escalonada de impacto para cards de colección */
+    @keyframes collectionCardDrop {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 32px, 0) scale(0.93);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+    .animate-collection-card {
+      opacity: 0;
+      animation: collectionCardDrop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body>
@@ -516,13 +576,14 @@
       );
     };
 
-    const ProductCard = ({ product, index, onOpen, onImgError }) => {
+    const ProductCard = ({ product, index, onOpen, onImgError, compact = false, isCollection = false }) => {
       const { ref, visible } = useEditorialReveal((index % 2) * 75);
 
       return (
         <div
           ref={ref}
-          className={`editorial-reveal ${visible ? 'is-visible' : ''}`}
+          style={isCollection ? { animationDelay: `${0.34 + index * 0.08}s` } : undefined}
+          className={isCollection ? 'animate-collection-card' : `editorial-reveal ${visible ? 'is-visible' : ''}`}
         >
           <div
             onClick={() => onOpen(product)}
@@ -534,7 +595,11 @@
                 onOpen(product);
               }
             }}
-            className="group h-full flex flex-col bg-zinc-900 rounded-xl sm:rounded-2xl overflow-hidden border border-zinc-800 hover:border-lime-400 hover:shadow-[0_12px_30px_-10px_rgba(163,230,53,0.28)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer"
+            className={`group h-full flex flex-col bg-zinc-900 rounded-xl sm:rounded-2xl overflow-hidden border transition-all duration-300 cursor-pointer ${
+              isCollection
+                ? 'border-lime-400/35 hover:border-lime-400 shadow-[0_10px_28px_-12px_rgba(163,230,53,0.2)] hover:shadow-[0_14px_34px_-10px_rgba(163,230,53,0.38)] hover:-translate-y-2'
+                : 'border-zinc-800 hover:border-lime-400 hover:shadow-[0_12px_30px_-10px_rgba(163,230,53,0.28)] hover:-translate-y-1.5'
+            }`}
           >
             <div className="relative aspect-[4/3] overflow-hidden bg-zinc-900/90 p-1.5 sm:p-2 pb-0">
               <img
@@ -545,21 +610,29 @@
                 className="w-full h-full object-cover rounded-lg sm:rounded-xl transition-transform duration-500 ease-out group-hover:scale-108"
               />
             </div>
-            <div className="p-2.5 sm:p-4 flex flex-col flex-1 bg-zinc-950">
-              <h3 className="text-lime-400 font-anton text-xs sm:text-base tracking-widest mb-0.5">{product.title}</h3>
-              <h2 className="text-white font-anton text-sm sm:text-lg mb-2 sm:mb-2.5 leading-tight">{product.quote}</h2>
-              <div className="mt-auto flex items-center justify-between gap-1.5 sm:gap-2 pt-2 sm:pt-2.5 border-t border-zinc-900">
-                <span className="text-zinc-300 font-anton text-[10px] sm:text-sm tracking-wide shrink-0">{product.price}</span>
+            <div className={`${compact ? 'p-2.5 sm:p-3' : 'p-2.5 sm:p-4'} flex flex-col flex-1 bg-zinc-950`}>
+              <h3 className={`text-lime-400 font-anton ${compact ? 'text-xs sm:text-sm' : 'text-xs sm:text-base'} tracking-widest mb-0.5`}>
+                {product.title}
+              </h3>
+              <h2 className={`text-white font-anton ${compact ? 'text-sm sm:text-base mb-2' : 'text-sm sm:text-lg mb-2 sm:mb-2.5'} leading-tight`}>
+                {product.quote}
+              </h2>
+              <div className={`mt-auto flex items-center justify-between gap-1 pt-2 border-t border-zinc-900`}>
+                <span className={`text-zinc-300 font-anton ${compact ? 'text-[10px] sm:text-xs' : 'text-[10px] sm:text-sm'} tracking-wide shrink-0`}>
+                  {product.price}
+                </span>
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onOpen(product);
                   }}
-                  className="inline-flex items-center justify-center gap-1 sm:gap-1.5 bg-white text-black px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-anton text-[11px] sm:text-sm tracking-wider whitespace-nowrap shrink-0 group-hover:bg-lime-400 active:scale-95 transition-colors duration-300 shadow-md cursor-pointer"
+                  className={`inline-flex items-center justify-center gap-1 bg-white text-black ${
+                    compact ? 'px-2.5 sm:px-2.5 py-1 text-[11px] sm:text-xs' : 'px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[11px] sm:text-sm'
+                  } rounded-full font-anton tracking-wider whitespace-nowrap shrink-0 group-hover:bg-lime-400 active:scale-95 transition-colors duration-300 shadow-md cursor-pointer`}
                 >
                   <span>VER MÁS</span>
-                  <Icons.Eye className="w-3 h-3 sm:w-4 sm:h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" />
+                  <Icons.Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" />
                 </button>
               </div>
             </div>
@@ -573,6 +646,7 @@
       const nuevaVidaIds = ['01', '02', '03'];
       const gloriaIds = ['01', '02', '03', '04', '05'];
       const [activeCollection, setActiveCollection] = useState(null);
+      const [shutterLabel, setShutterLabel] = useState('');
       const [bannerBg, setBannerBg] = useState(`${IMG_BASE}/${encodeURIComponent('FONDO-CARD-COLECCIÓN_2.jpg')}`);
       const [bannerDesign, setBannerDesign] = useState(`${IMG_BASE}/${encodeURIComponent('DISEÑO-COLECCIÓN.png')}`);
       const [bannerDesign2, setBannerDesign2] = useState(`${IMG_BASE}/${encodeURIComponent('DISEÑO-COLECCIÓN-2.png')}`);
@@ -604,19 +678,29 @@
 
       const closeProductModal = () => setSelectedProduct(null);
 
+      // Transición exclusiva "Vault Shutter" para entrar/salir de Colecciones
+      const triggerCollectionTransition = (targetCollection, label) => {
+        if (shutterLabel) return;
+        setShutterLabel(label);
+        setTimeout(() => {
+          setActiveCollection(targetCollection);
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }, 340);
+        setTimeout(() => {
+          setShutterLabel('');
+        }, 800);
+      };
+
       const handleOpenCollection = (colId) => {
         if (colId === 'col-1') {
-          setActiveCollection('nueva-vida-01');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          triggerCollectionTransition('nueva-vida-01', 'COLECCIÓN • NUEVA VIDA 01');
         } else if (colId === 'col-2') {
-          setActiveCollection('gloria-y-cenizas');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          triggerCollectionTransition('gloria-y-cenizas', 'COLECCIÓN • GLORIA Y CENIZAS');
         }
       };
 
       const handleBackToCatalog = () => {
-        setActiveCollection(null);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        triggerCollectionTransition(null, 'CATÁLOGO • DROPS');
       };
 
       useEffect(() => {
@@ -822,10 +906,29 @@
       ];
 
       return (
-        <div className="flex-1 w-full py-6 sm:py-24 px-4 sm:px-6 relative">
+        <div className="flex-1 w-full py-6 sm:py-24 px-4 sm:px-6 relative overflow-hidden">
+          {/* Cortina láser vertical al transicionar entre Catálogo y Colecciones */}
+          {shutterLabel && (
+            <div className="fixed inset-0 z-[200] pointer-events-none flex items-center justify-center overflow-hidden">
+              <div className="animate-collection-shutter w-full h-full bg-zinc-950 border-y-4 border-lime-400 shadow-[0_0_70px_rgba(163,230,53,0.5)] flex flex-col items-center justify-center px-6 text-center">
+                <span className="text-lime-400 font-anton text-xs sm:text-sm tracking-[0.35em] uppercase mb-2 opacity-85">
+                  FE &amp; FLOW VAULT
+                </span>
+                <p className="animate-shutter-text font-anton text-white text-2xl sm:text-5xl uppercase">
+                  {shutterLabel}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Iluminación ambiental exclusiva cuando se está dentro de una Colección */}
+          {activeCollection && (
+            <div className="absolute top-0 inset-x-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(163,230,53,0.14)_0%,transparent_70%)] pointer-events-none z-0" />
+          )}
+
           <div className="max-w-7xl mx-auto relative z-10 pb-24 sm:pb-0">
             {activeCollection === 'nueva-vida-01' ? (
-              <div>
+              <div key="view-nueva-vida">
                 <div className="mb-6 sm:mb-8">
                   <button
                     type="button"
@@ -838,13 +941,16 @@
                 </div>
 
                 <div className="text-center mb-8 sm:mb-12">
-                  <span className="text-lime-400 font-anton text-xs sm:text-base tracking-[0.25em] uppercase block mb-2">
-                    COLECCIÓN EXCLUSIVA
-                  </span>
+                  <div className="inline-flex items-center gap-2 bg-lime-400/10 border border-lime-400/40 rounded-full px-4 py-1 mb-3">
+                    <span className="w-2 h-2 rounded-full bg-lime-400 animate-ping" />
+                    <span className="text-lime-400 font-anton text-[11px] sm:text-xs tracking-[0.25em] uppercase">
+                      EDICIÓN LIMITADA • COLECCIÓN EXCLUSIVA
+                    </span>
+                  </div>
                   <h1 className="font-anton text-white text-3xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
-                    <RevealLine delay={0.05}>COLECCIÓN&nbsp;</RevealLine>
+                    <RevealLine delay={0.18}>COLECCIÓN&nbsp;</RevealLine>
                     <span className="text-lime-400">
-                      <RevealLine delay={0.18}>&ldquo;NUEVA VIDA 01&rdquo;</RevealLine>
+                      <RevealLine delay={0.28}>&ldquo;NUEVA VIDA 01&rdquo;</RevealLine>
                     </span>
                   </h1>
                 </div>
@@ -855,6 +961,7 @@
                       key={product.id}
                       product={product}
                       index={idx}
+                      isCollection
                       onOpen={openProductModal}
                       onImgError={handleNuevaVidaImgError}
                     />
@@ -862,7 +969,7 @@
                 </div>
               </div>
             ) : activeCollection === 'gloria-y-cenizas' ? (
-              <div>
+              <div key="view-gloria">
                 <div className="mb-6 sm:mb-8">
                   <button
                     type="button"
@@ -875,23 +982,29 @@
                 </div>
 
                 <div className="text-center mb-8 sm:mb-12">
-                  <span className="text-lime-400 font-anton text-xs sm:text-base tracking-[0.25em] uppercase block mb-2">
-                    COLECCIÓN EXCLUSIVA
-                  </span>
+                  <div className="inline-flex items-center gap-2 bg-lime-400/10 border border-lime-400/40 rounded-full px-4 py-1 mb-3">
+                    <span className="w-2 h-2 rounded-full bg-lime-400 animate-ping" />
+                    <span className="text-lime-400 font-anton text-[11px] sm:text-xs tracking-[0.25em] uppercase">
+                      EDICIÓN LIMITADA • COLECCIÓN EXCLUSIVA
+                    </span>
+                  </div>
                   <h1 className="font-anton text-white text-3xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
-                    <RevealLine delay={0.05}>COLECCIÓN&nbsp;</RevealLine>
+                    <RevealLine delay={0.18}>COLECCIÓN&nbsp;</RevealLine>
                     <span className="text-lime-400">
-                      <RevealLine delay={0.18}>&ldquo;GLORIA Y CENIZAS&rdquo;</RevealLine>
+                      <RevealLine delay={0.28}>&ldquo;GLORIA Y CENIZAS&rdquo;</RevealLine>
                     </span>
                   </h1>
                 </div>
 
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
+                {/* En PC caen las 5 cards en una sola fila (lg:grid-cols-5) */}
+                <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-5 lg:gap-4">
                   {gloriaProducts.map((product, idx) => (
                     <ProductCard
                       key={product.id}
                       product={product}
                       index={idx}
+                      compact
+                      isCollection
                       onOpen={openProductModal}
                       onImgError={handleGloriaImgError}
                     />
@@ -899,7 +1012,7 @@
                 </div>
               </div>
             ) : (
-              <>
+              <div key="view-drops">
                 <div className="text-center mb-6 sm:mb-10">
                   <h1 className="font-anton text-white text-2xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
                     <RevealLine delay={0.05}>ELEVA TU ESTILO CON LO QUE&nbsp;</RevealLine>
@@ -963,7 +1076,7 @@
                     />
                   ))}
                 </div>
-              </>
+              </div>
             )}
           </div>
 
