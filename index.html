@@ -127,7 +127,7 @@
       transform: translate3d(0, 0, 0);
     }
 
-    /* Modal de producto con apertura suave de escala */
+    /* Modal con apertura suave de escala */
     @keyframes modalScaleIn {
       0% {
         opacity: 0;
@@ -142,71 +142,62 @@
       animation: modalScaleIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* =====================================================================
-       EXPANSIÓN TIPO CARPETA / VENTANA DESDE LA TARJETA DE COLECCIÓN
-       ===================================================================== */
-    @keyframes folderBackdropIn {
-      0% { opacity: 0; }
-      100% { opacity: 1; }
-    }
-    @keyframes folderBackdropOut {
-      0% { opacity: 1; }
-      100% { opacity: 0; }
-    }
-
-    @keyframes folderWindowExpand {
-      0% {
-        opacity: 0.35;
-        transform: translate3d(var(--origin-x, 0px), var(--origin-y, 0px), 0) scale(0.42, 0.24);
-        border-radius: 28px;
-      }
-      65% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1.012, 1.012);
-      }
-      100% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1, 1);
-      }
-    }
-
-    @keyframes folderWindowCollapse {
-      0% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1, 1);
-      }
-      100% {
-        opacity: 0;
-        transform: translate3d(var(--origin-x, 0px), var(--origin-y, 0px), 0) scale(0.45, 0.25);
-      }
-    }
-
-    @keyframes folderItemPop {
+    /* Entrada escalonada para cards dentro de colecciones */
+    @keyframes collectionCardDrop {
       0% {
         opacity: 0;
-        transform: translate3d(0, 18px, 0) scale(0.92);
+        transform: translate3d(0, 22px, 0) scale(0.96);
       }
       100% {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
       }
     }
-
-    .animate-folder-backdrop-in {
-      animation: folderBackdropIn 0.32s ease-out forwards;
-    }
-    .animate-folder-backdrop-out {
-      animation: folderBackdropOut 0.28s ease-in forwards;
-    }
-    .animate-folder-expand {
-      animation: folderWindowExpand 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .animate-folder-collapse {
-      animation: folderWindowCollapse 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
-    }
-    .animate-folder-item {
+    .animate-collection-card {
       opacity: 0;
-      animation: folderItemPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: collectionCardDrop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* =====================================================================
+       TRANSICIÓN CUBO 3D / MONOLITO (ROTACIÓN ESPACIAL)
+       ===================================================================== */
+    .stage-3d {
+      perspective: 1100px;
+      transform-style: preserve-3d;
+    }
+
+    @keyframes monolithOut {
+      0% {
+        opacity: 1;
+        transform: translateZ(0px) rotateX(0deg) rotateY(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateZ(-260px) rotateX(28deg) rotateY(-38deg) scale(0.82);
+      }
+    }
+    @keyframes monolithIn {
+      0% {
+        opacity: 0;
+        transform: translateZ(-260px) rotateX(-32deg) rotateY(42deg) scale(0.82);
+      }
+      72% {
+        opacity: 1;
+        transform: translateZ(18px) rotateX(2deg) rotateY(-2deg) scale(1.015);
+      }
+      100% {
+        opacity: 1;
+        transform: translateZ(0px) rotateX(0deg) rotateY(0deg) scale(1);
+      }
+    }
+    .trans-monolith-out {
+      transform-origin: center center;
+      animation: monolithOut 0.32s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+      pointer-events: none;
+    }
+    .trans-monolith-in {
+      transform-origin: center center;
+      animation: monolithIn 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
@@ -289,9 +280,10 @@
           <circle cx="12" cy="12" r="3" />
         </svg>
       ),
-      FolderOpen: ({ className = 'w-4 h-4' }) => (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+      ArrowLeft: ({ className = 'w-4 h-4' }) => (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
         </svg>
       ),
       X: ({ className = 'w-5 h-5' }) => (
@@ -559,14 +551,14 @@
       );
     };
 
-    const ProductCard = ({ product, index, onOpen, onImgError, compact = false, isFolderItem = false }) => {
+    const ProductCard = ({ product, index, onOpen, onImgError, compact = false, isCollection = false }) => {
       const { ref, visible } = useEditorialReveal((index % 2) * 75);
 
       return (
         <div
           ref={ref}
-          style={isFolderItem ? { animationDelay: `${0.16 + index * 0.055}s` } : undefined}
-          className={isFolderItem ? 'animate-folder-item' : `editorial-reveal ${visible ? 'is-visible' : ''}`}
+          style={isCollection ? { animationDelay: `${0.12 + index * 0.06}s` } : undefined}
+          className={isCollection ? 'animate-collection-card' : `editorial-reveal ${visible ? 'is-visible' : ''}`}
         >
           <div
             onClick={() => onOpen(product)}
@@ -578,7 +570,11 @@
                 onOpen(product);
               }
             }}
-            className="group h-full flex flex-col bg-zinc-900 rounded-xl sm:rounded-2xl overflow-hidden border border-zinc-800 hover:border-lime-400 hover:shadow-[0_12px_30px_-10px_rgba(163,230,53,0.28)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer"
+            className={`group h-full flex flex-col bg-zinc-900 rounded-xl sm:rounded-2xl overflow-hidden border transition-all duration-300 cursor-pointer ${
+              isCollection
+                ? 'border-zinc-700/80 hover:border-lime-400 hover:shadow-[0_14px_30px_-10px_rgba(163,230,53,0.28)] hover:-translate-y-1.5'
+                : 'border-zinc-800 hover:border-lime-400 hover:shadow-[0_12px_30px_-10px_rgba(163,230,53,0.28)] hover:-translate-y-1.5'
+            }`}
           >
             <div className="relative aspect-[4/3] overflow-hidden bg-zinc-900/90 p-1.5 sm:p-2 pb-0">
               <img
@@ -624,14 +620,8 @@
       const dropIds = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'];
       const nuevaVidaIds = ['01', '02', '03'];
       const gloriaIds = ['01', '02', '03', '04', '05'];
-
-      // Estado de carpeta expandida
-      const [openFolder, setOpenFolder] = useState(null); // null | 'nueva-vida-01' | 'gloria-y-cenizas'
-      const [isClosingFolder, setIsClosingFolder] = useState(false);
-      const [pressingCardId, setPressingCardId] = useState(null);
-      const [folderOrigin, setFolderOrigin] = useState({ x: 0, y: 0 });
-      const cardRefs = useRef({});
-
+      const [activeCollection, setActiveCollection] = useState(null);
+      const [transitionPhase, setTransitionPhase] = useState('idle'); // 'idle' | 'out' | 'in'
       const [bannerBg, setBannerBg] = useState(`${IMG_BASE}/${encodeURIComponent('FONDO-CARD-COLECCIÓN_2.jpg')}`);
       const [bannerDesign, setBannerDesign] = useState(`${IMG_BASE}/${encodeURIComponent('DISEÑO-COLECCIÓN.png')}`);
       const [bannerDesign2, setBannerDesign2] = useState(`${IMG_BASE}/${encodeURIComponent('DISEÑO-COLECCIÓN-2.png')}`);
@@ -663,52 +653,40 @@
 
       const closeProductModal = () => setSelectedProduct(null);
 
-      // Reacción táctil en la tarjeta y expansión de carpeta desde su posición en pantalla
-      const handleExpandCollectionFolder = (colId) => {
-        if (openFolder || pressingCardId) return;
-        const cardEl = cardRefs.current[colId];
-        if (cardEl) {
-          const rect = cardEl.getBoundingClientRect();
-          const cardCenterX = rect.left + rect.width / 2;
-          const cardCenterY = rect.top + rect.height / 2;
-          const viewportCenterX = window.innerWidth / 2;
-          const viewportCenterY = window.innerHeight / 2;
-          setFolderOrigin({
-            x: Math.round(cardCenterX - viewportCenterX),
-            y: Math.round(cardCenterY - viewportCenterY)
-          });
-        } else {
-          setFolderOrigin({ x: 0, y: 0 });
-        }
+      // Transición Cubo 3D / Monolito fija
+      const switchCollectionView = (targetCollection) => {
+        if (transitionPhase !== 'idle') return;
 
-        setPressingCardId(colId);
+        setTransitionPhase('out');
+
         setTimeout(() => {
-          setPressingCardId(null);
-          setIsClosingFolder(false);
-          setOpenFolder(colId === 'col-1' ? 'nueva-vida-01' : 'gloria-y-cenizas');
-        }, 140);
+          setActiveCollection(targetCollection);
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          setTransitionPhase('in');
+        }, 300);
+
+        setTimeout(() => {
+          setTransitionPhase('idle');
+        }, 980);
       };
 
-      const handleCloseCollectionFolder = () => {
-        if (!openFolder || isClosingFolder) return;
-        setIsClosingFolder(true);
-        setTimeout(() => {
-          setOpenFolder(null);
-          setIsClosingFolder(false);
-        }, 290);
+      const handleOpenCollection = (colId) => {
+        if (colId === 'col-1') {
+          switchCollectionView('nueva-vida-01');
+        } else if (colId === 'col-2') {
+          switchCollectionView('gloria-y-cenizas');
+        }
+      };
+
+      const handleBackToCatalog = () => {
+        switchCollectionView(null);
       };
 
       useEffect(() => {
         const handleKeyDown = (e) => {
-          if (e.key === 'Escape') {
-            if (selectedProduct) {
-              closeProductModal();
-            } else if (openFolder) {
-              handleCloseCollectionFolder();
-            }
-          }
+          if (e.key === 'Escape') closeProductModal();
         };
-        if (selectedProduct || openFolder) {
+        if (selectedProduct) {
           document.body.style.overflow = 'hidden';
           window.addEventListener('keydown', handleKeyDown);
         } else {
@@ -718,7 +696,7 @@
           document.body.style.overflow = '';
           window.removeEventListener('keydown', handleKeyDown);
         };
-      }, [selectedProduct, openFolder]);
+      }, [selectedProduct]);
 
       useEffect(() => {
         if (!repoFiles || repoFiles.length === 0) return;
@@ -891,7 +869,6 @@
         {
           id: 'col-1',
           subtitle: '"NUEVA VIDA 01"',
-          count: '3 DISEÑOS',
           img: bannerDesign,
           loaded: designLoaded,
           onError: () => setDesignLoaded(false),
@@ -900,7 +877,6 @@
         {
           id: 'col-2',
           subtitle: '"GLORIA Y CENIZAS"',
-          count: '5 DISEÑOS',
           img: bannerDesign2,
           loaded: design2Loaded,
           onError: () => setDesign2Loaded(false),
@@ -908,175 +884,173 @@
         }
       ];
 
+      const stageAnimClass =
+        transitionPhase === 'out'
+          ? 'trans-monolith-out'
+          : transitionPhase === 'in'
+          ? 'trans-monolith-in'
+          : '';
+
       return (
-        <div className="flex-1 w-full py-6 sm:py-24 px-4 sm:px-6 relative">
+        <div className="flex-1 w-full py-6 sm:py-24 px-4 sm:px-6 relative overflow-hidden">
+          {activeCollection && (
+            <div className="absolute top-0 inset-x-0 h-[380px] bg-[radial-gradient(ellipse_at_top,rgba(163,230,53,0.1)_0%,transparent_70%)] pointer-events-none z-0" />
+          )}
+
           <div className="max-w-7xl mx-auto relative z-10 pb-24 sm:pb-0">
-            <div className="text-center mb-6 sm:mb-10">
-              <h1 className="font-anton text-white text-2xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
-                <RevealLine delay={0.05}>ELEVA TU ESTILO CON LO QUE&nbsp;</RevealLine>
-                <span className="text-lime-400">
-                  <RevealLine delay={0.2}>TENEMOS PARA TI</RevealLine>
-                </span>
-              </h1>
-            </div>
-
-            {/* Tarjetas de Colección (Carpetas interactivas) */}
-            <div style={{ animationDelay: '0.28s' }} className="w-full mb-8 sm:mb-14 animate-cinematic-focus grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6 lg:gap-8">
-              {collections.map((col) => {
-                const isPressing = pressingCardId === col.id;
-                return (
-                  <div
-                    key={col.id}
-                    ref={(el) => { cardRefs.current[col.id] = el; }}
-                    onClick={() => handleExpandCollectionFolder(col.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handleExpandCollectionFolder(col.id);
-                      }
-                    }}
-                    className={`collection-sheen group relative w-full rounded-xl sm:rounded-2xl overflow-hidden border shadow-2xl transition-all duration-200 bg-gradient-to-r from-zinc-400 via-zinc-200 to-zinc-100 cursor-pointer select-none ${
-                      isPressing
-                        ? 'scale-[0.96] border-lime-400 ring-2 ring-lime-400/60 shadow-[0_0_30px_rgba(163,230,53,0.45)]'
-                        : 'border-zinc-700/60 hover:border-lime-400 hover:shadow-[0_14px_32px_-8px_rgba(163,230,53,0.32)] hover:-translate-y-1.5'
-                    }`}
-                  >
-                    {bgLoaded && (
-                      <img src={bannerBg} alt="" onError={() => setBgLoaded(false)} className="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-500 group-hover:scale-105" />
-                    )}
-                    <div className="relative z-10 flex flex-row items-center justify-between px-3.5 sm:px-7 py-2.5 sm:py-6 gap-2 sm:gap-4 min-h-[125px] sm:min-h-[210px]">
-                      <div className="w-[46%] sm:w-[46%] flex flex-col justify-center text-left shrink-0">
-                        <span className="inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-bold tracking-widest text-zinc-700/90 uppercase mb-1">
-                          <Icons.FolderOpen className="w-3 h-3 text-zinc-800" />
-                          <span>{col.count}</span>
-                        </span>
-                        <h1 className="font-anton text-zinc-800 text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-none uppercase drop-shadow-sm transition-transform duration-300 group-hover:translate-x-1">
-                          COLECCIÓN
-                        </h1>
-                        <p className="text-zinc-700 font-semibold tracking-[0.07em] sm:tracking-[0.11em] text-[11px] sm:text-sm lg:text-base mt-1.5 sm:mt-2 uppercase whitespace-nowrap transition-transform duration-300 group-hover:translate-x-1">
-                          {col.subtitle}
-                        </p>
-                      </div>
-
-                      <div className="w-[54%] sm:w-[54%] flex items-center justify-end overflow-hidden">
-                        {col.loaded && (
-                          <img
-                            src={col.img}
-                            alt={col.alt}
-                            onError={col.onError}
-                            className="w-full max-h-[155px] sm:max-h-[185px] object-contain rounded-xl drop-shadow-md transition-transform duration-500 ease-out group-hover:scale-108 group-hover:-rotate-1"
-                          />
-                        )}
-                      </div>
+            <div className="stage-3d">
+              <div className={stageAnimClass}>
+                {activeCollection === 'nueva-vida-01' ? (
+                  <div key="view-nueva-vida">
+                    <div className="mb-6 sm:mb-8">
+                      <button
+                        type="button"
+                        onClick={handleBackToCatalog}
+                        className="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-lime-400 text-zinc-200 hover:text-lime-400 font-anton text-xs sm:text-sm tracking-widest uppercase px-4 py-2.5 rounded-full transition-all duration-200 active:scale-95 cursor-pointer"
+                      >
+                        <Icons.ArrowLeft className="w-4 h-4" />
+                        <span>VOLVER AL CATÁLOGO</span>
+                      </button>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
-              {products.map((product, idx) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  index={idx}
-                  onOpen={openProductModal}
-                  onImgError={handleProductImgError}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* ===============================================================
-              VENTANA / CARPETA EXPANDIDA DE COLECCIÓN
-              =============================================================== */}
-          {openFolder && (
-            <div
-              className={`fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md ${
-                isClosingFolder ? 'animate-folder-backdrop-out' : 'animate-folder-backdrop-in'
-              }`}
-              onClick={handleCloseCollectionFolder}
-            >
-              <div
-                style={{
-                  '--origin-x': `${folderOrigin.x}px`,
-                  '--origin-y': `${folderOrigin.y}px`
-                }}
-                onClick={(e) => e.stopPropagation()}
-                className={`relative w-full ${
-                  openFolder === 'gloria-y-cenizas' ? 'max-w-7xl' : 'max-w-5xl'
-                } max-h-[88dvh] overflow-y-auto bg-zinc-950 border border-lime-400/50 rounded-2xl sm:rounded-3xl shadow-[0_0_60px_rgba(163,230,53,0.18)] p-4 sm:p-8 ${
-                  isClosingFolder ? 'animate-folder-collapse' : 'animate-folder-expand'
-                }`}
-              >
-                {/* Barra superior estilo ventana / carpeta */}
-                <div className="flex items-center justify-between gap-3 pb-4 mb-5 sm:mb-7 border-b border-zinc-800/90">
-                  <div className="flex items-center gap-2.5 sm:gap-3">
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-lime-400/15 border border-lime-400/50 text-lime-400 flex items-center justify-center shrink-0">
-                      <Icons.FolderOpen className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </div>
-                    <div>
-                      <span className="text-[10px] sm:text-xs text-lime-400 font-anton tracking-[0.22em] uppercase block">
-                        COLECCIÓN EXCLUSIVA
+                    <div className="text-center mb-8 sm:mb-12">
+                      <span className="text-lime-400 font-anton text-xs sm:text-sm tracking-[0.28em] uppercase block mb-2">
+                        EDICIÓN LIMITADA • COLECCIÓN EXCLUSIVA
                       </span>
-                      <h2 className="font-anton text-white text-xl sm:text-3xl tracking-wide uppercase leading-none">
-                        {openFolder === 'nueva-vida-01' ? '“NUEVA VIDA 01”' : '“GLORIA Y CENIZAS”'}
-                      </h2>
+                      <h1 className="font-anton text-white text-3xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
+                        <RevealLine delay={0.05}>COLECCIÓN&nbsp;</RevealLine>
+                        <span className="text-lime-400">
+                          <RevealLine delay={0.16}>&ldquo;NUEVA VIDA 01&rdquo;</RevealLine>
+                        </span>
+                      </h1>
+                    </div>
+
+                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8 max-w-5xl mx-auto">
+                      {nuevaVidaProducts.map((product, idx) => (
+                        <ProductCard
+                          key={product.id}
+                          product={product}
+                          index={idx}
+                          isCollection
+                          onOpen={openProductModal}
+                          onImgError={handleNuevaVidaImgError}
+                        />
+                      ))}
                     </div>
                   </div>
+                ) : activeCollection === 'gloria-y-cenizas' ? (
+                  <div key="view-gloria">
+                    <div className="mb-6 sm:mb-8">
+                      <button
+                        type="button"
+                        onClick={handleBackToCatalog}
+                        className="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-lime-400 text-zinc-200 hover:text-lime-400 font-anton text-xs sm:text-sm tracking-widest uppercase px-4 py-2.5 rounded-full transition-all duration-200 active:scale-95 cursor-pointer"
+                      >
+                        <Icons.ArrowLeft className="w-4 h-4" />
+                        <span>VOLVER AL CATÁLOGO</span>
+                      </button>
+                    </div>
 
-                  <button
-                    type="button"
-                    onClick={handleCloseCollectionFolder}
-                    aria-label="Cerrar carpeta de colección"
-                    className="inline-flex items-center gap-1.5 bg-zinc-900 hover:bg-lime-400 border border-zinc-700 hover:border-lime-400 text-zinc-200 hover:text-black font-anton text-xs sm:text-sm tracking-wider px-3.5 py-2 rounded-full transition-colors cursor-pointer"
-                  >
-                    <span className="hidden sm:inline">CERRAR</span>
-                    <Icons.X className="w-4 h-4" />
-                  </button>
-                </div>
+                    <div className="text-center mb-8 sm:mb-12">
+                      <span className="text-lime-400 font-anton text-xs sm:text-sm tracking-[0.28em] uppercase block mb-2">
+                        EDICIÓN LIMITADA • COLECCIÓN EXCLUSIVA
+                      </span>
+                      <h1 className="font-anton text-white text-3xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
+                        <RevealLine delay={0.05}>COLECCIÓN&nbsp;</RevealLine>
+                        <span className="text-lime-400">
+                          <RevealLine delay={0.16}>&ldquo;GLORIA Y CENIZAS&rdquo;</RevealLine>
+                        </span>
+                      </h1>
+                    </div>
 
-                {/* Contenido interior de la carpeta */}
-                {openFolder === 'nueva-vida-01' ? (
-                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-                    {nuevaVidaProducts.map((product, idx) => (
-                      <ProductCard
-                        key={product.id}
-                        product={product}
-                        index={idx}
-                        isFolderItem
-                        onOpen={openProductModal}
-                        onImgError={handleNuevaVidaImgError}
-                      />
-                    ))}
+                    <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-5 lg:gap-4">
+                      {gloriaProducts.map((product, idx) => (
+                        <ProductCard
+                          key={product.id}
+                          product={product}
+                          index={idx}
+                          compact
+                          isCollection
+                          onOpen={openProductModal}
+                          onImgError={handleGloriaImgError}
+                        />
+                      ))}
+                    </div>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-                    {gloriaProducts.map((product, idx) => (
-                      <ProductCard
-                        key={product.id}
-                        product={product}
-                        index={idx}
-                        compact
-                        isFolderItem
-                        onOpen={openProductModal}
-                        onImgError={handleGloriaImgError}
-                      />
-                    ))}
+                  <div key="view-drops">
+                    <div className="text-center mb-6 sm:mb-10">
+                      <h1 className="font-anton text-white text-2xl sm:text-5xl md:text-6xl uppercase tracking-wide leading-[1.15]">
+                        <RevealLine delay={0.05}>ELEVA TU ESTILO CON LO QUE&nbsp;</RevealLine>
+                        <span className="text-lime-400">
+                          <RevealLine delay={0.2}>TENEMOS PARA TI</RevealLine>
+                        </span>
+                      </h1>
+                    </div>
+
+                    <div style={{ animationDelay: '0.28s' }} className="w-full mb-8 sm:mb-14 animate-cinematic-focus grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6 lg:gap-8">
+                      {collections.map((col) => (
+                        <div
+                          key={col.id}
+                          onClick={() => handleOpenCollection(col.id)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleOpenCollection(col.id);
+                            }
+                          }}
+                          className="collection-sheen group relative w-full rounded-xl sm:rounded-2xl overflow-hidden border border-zinc-700/60 hover:border-lime-400 shadow-2xl hover:shadow-[0_14px_32px_-8px_rgba(163,230,53,0.32)] hover:-translate-y-1.5 transition-all duration-300 bg-gradient-to-r from-zinc-400 via-zinc-200 to-zinc-100 cursor-pointer"
+                        >
+                          {bgLoaded && (
+                            <img src={bannerBg} alt="" onError={() => setBgLoaded(false)} className="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-500 group-hover:scale-105" />
+                          )}
+                          <div className="relative z-10 flex flex-row items-center justify-between px-3.5 sm:px-7 py-2.5 sm:py-6 gap-2 sm:gap-4 min-h-[125px] sm:min-h-[210px]">
+                            <div className="w-[46%] sm:w-[46%] flex flex-col justify-center text-left select-none shrink-0">
+                              <h1 className="font-anton text-zinc-800 text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-none uppercase drop-shadow-sm transition-transform duration-300 group-hover:translate-x-1">
+                                COLECCIÓN
+                              </h1>
+                              <p className="text-zinc-700 font-semibold tracking-[0.07em] sm:tracking-[0.11em] text-[11px] sm:text-sm lg:text-base mt-1.5 sm:mt-2 uppercase whitespace-nowrap transition-transform duration-300 group-hover:translate-x-1">
+                                {col.subtitle}
+                              </p>
+                            </div>
+
+                            <div className="w-[54%] sm:w-[54%] flex items-center justify-end overflow-hidden">
+                              {col.loaded && (
+                                <img
+                                  src={col.img}
+                                  alt={col.alt}
+                                  onError={col.onError}
+                                  className="w-full max-h-[155px] sm:max-h-[185px] object-contain rounded-xl drop-shadow-md transition-transform duration-500 ease-out group-hover:scale-108 group-hover:-rotate-1"
+                                />
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
+                      {products.map((product, idx) => (
+                        <ProductCard
+                          key={product.id}
+                          product={product}
+                          index={idx}
+                          onOpen={openProductModal}
+                          onImgError={handleProductImgError}
+                        />
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
             </div>
-          )}
+          </div>
 
-          {/* ===============================================================
-              MODAL DE DETALLE DE PRENDA Y TALLA (z-[110] sobre la carpeta)
-              =============================================================== */}
           {selectedProduct && (
             <div
-              className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-sm"
+              className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-sm"
               onClick={closeProductModal}
             >
               <div
