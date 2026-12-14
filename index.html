@@ -159,152 +159,178 @@
     }
 
     /* =====================================================================
-       NUEVOS 4 ESTILOS SIN CORTINAS NI FRANJAS (3D, BLUR Y ÓPTICA)
+       4 ESTILOS RUPTURISTAS DE TRANSICIÓN
        ===================================================================== */
     .stage-3d {
-      perspective: 1400px;
+      perspective: 1100px;
       transform-style: preserve-3d;
     }
 
-    /* 1. Z-DEPTH CAMERA (Profundidad de lente 3D + desenfoque) */
-    @keyframes zDepthOut {
+    /* 1. FRACTURA DIAGONAL (Split / Tear) */
+    @keyframes fractureOut {
       0% {
         opacity: 1;
-        filter: blur(0px);
-        transform: translate3d(0, 0, 0) scale(1);
+        transform: translate3d(0, 0, 0) skewX(0deg);
+        filter: brightness(1);
+      }
+      45% {
+        opacity: 0.9;
+        transform: translate3d(-22px, 6px, 0) skewX(-6deg);
+        filter: brightness(1.6) contrast(1.3);
       }
       100% {
         opacity: 0;
-        filter: blur(14px);
-        transform: translate3d(0, -18px, -220px) scale(0.86);
+        transform: translate3d(40px, -16px, 0) skewX(8deg) scale(0.96);
+        filter: blur(8px);
       }
     }
-    @keyframes zDepthIn {
+    @keyframes fractureIn {
       0% {
         opacity: 0;
-        filter: blur(16px);
-        transform: translate3d(0, 24px, 160px) scale(1.12);
+        clip-path: polygon(0 0, 100% 0, 100% 0, 0 18%);
+        transform: translate3d(0, 28px, 0) skewY(-2deg);
+      }
+      55% {
+        opacity: 1;
+        clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%);
+        transform: translate3d(0, -3px, 0) skewY(0.5deg);
       }
       100% {
         opacity: 1;
-        filter: blur(0px);
-        transform: translate3d(0, 0, 0) scale(1);
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        transform: translate3d(0, 0, 0) skewY(0deg);
       }
     }
-    .trans-zdepth-out {
-      animation: zDepthOut 0.34s cubic-bezier(0.4, 0, 1, 1) forwards;
+    @keyframes slashBeam {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(-14deg) scaleX(0);
+      }
+      40% {
+        opacity: 1;
+        transform: translate(-50%, -50%) rotate(-14deg) scaleX(1.1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(-14deg) scaleX(1.3);
+      }
+    }
+    .trans-fracture-out {
+      animation: fractureOut 0.3s cubic-bezier(0.7, 0, 0.84, 0) forwards;
       pointer-events: none;
     }
-    .trans-zdepth-in {
-      animation: zDepthIn 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .trans-fracture-in {
+      animation: fractureIn 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-slash-beam {
+      animation: slashBeam 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* 2. FLIP 3D (Giro de escaparate en eje Y) */
-    @keyframes flip3dOut {
+    /* 2. MONOLITO 3D (Cubo Espacial con Golpe Seco) */
+    @keyframes monolithOut {
       0% {
         opacity: 1;
-        transform: rotateY(0deg) scale(1);
+        transform: translateZ(0px) rotateX(0deg) rotateY(0deg);
       }
       100% {
         opacity: 0;
-        transform: rotateY(-78deg) scale(0.9);
+        transform: translateZ(-260px) rotateX(28deg) rotateY(-38deg) scale(0.82);
       }
     }
-    @keyframes flip3dIn {
+    @keyframes monolithIn {
       0% {
         opacity: 0;
-        transform: rotateY(78deg) scale(0.9);
+        transform: translateZ(-260px) rotateX(-32deg) rotateY(42deg) scale(0.82);
+      }
+      72% {
+        opacity: 1;
+        transform: translateZ(18px) rotateX(2deg) rotateY(-2deg) scale(1.015);
       }
       100% {
         opacity: 1;
-        transform: rotateY(0deg) scale(1);
+        transform: translateZ(0px) rotateX(0deg) rotateY(0deg) scale(1);
       }
     }
-    .trans-flip-out {
+    .trans-monolith-out {
       transform-origin: center center;
-      animation: flip3dOut 0.32s cubic-bezier(0.4, 0, 1, 1) forwards;
+      animation: monolithOut 0.32s cubic-bezier(0.55, 0, 1, 0.45) forwards;
       pointer-events: none;
     }
-    .trans-flip-in {
+    .trans-monolith-in {
       transform-origin: center center;
-      animation: flip3dIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: monolithIn 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* 3. WARP BLUR (Golpe de velocidad con desenfoque óptico) */
-    @keyframes warpOut {
+    /* 3. NEGATIVO X-RAY (Inversión Cromática + Micro-Zoom) */
+    @keyframes xrayOut {
       0% {
         opacity: 1;
-        filter: blur(0px);
-        transform: translate3d(0, 0, 0) scaleX(1);
-      }
-      100% {
-        opacity: 0;
-        filter: blur(18px);
-        transform: translate3d(-65px, 0, 0) scaleX(1.08);
-      }
-    }
-    @keyframes warpIn {
-      0% {
-        opacity: 0;
-        filter: blur(18px);
-        transform: translate3d(75px, 0, 0) scaleX(1.08);
-      }
-      100% {
-        opacity: 1;
-        filter: blur(0px);
-        transform: translate3d(0, 0, 0) scaleX(1);
-      }
-    }
-    .trans-warp-out {
-      animation: warpOut 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
-      pointer-events: none;
-    }
-    .trans-warp-in {
-      animation: warpIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* 4. ECLIPSE RADIAL (Expansión circular + halo de luz) */
-    @keyframes eclipseOut {
-      0% {
-        opacity: 1;
-        filter: blur(0px);
+        filter: invert(0) contrast(1);
         transform: scale(1);
       }
+      60% {
+        opacity: 1;
+        filter: invert(1) contrast(1.45) hue-rotate(90deg);
+        transform: scale(1.03);
+      }
       100% {
         opacity: 0;
-        filter: blur(10px);
-        transform: scale(0.94);
+        filter: invert(1) contrast(1.8) blur(6px);
+        transform: scale(0.96);
       }
     }
-    @keyframes eclipseIn {
+    @keyframes xrayIn {
       0% {
-        opacity: 0.2;
-        clip-path: circle(6% at 50% 24%);
+        opacity: 0;
+        filter: invert(1) contrast(1.5);
+        transform: scale(1.05);
+      }
+      45% {
+        opacity: 1;
+        filter: invert(0.85) contrast(1.3);
+        transform: scale(0.99);
       }
       100% {
         opacity: 1;
-        clip-path: circle(150% at 50% 24%);
+        filter: invert(0) contrast(1);
+        transform: scale(1);
       }
     }
-    @keyframes haloRingPulse {
-      0% {
-        opacity: 0.85;
-        transform: translate(-50%, -50%) scale(0.2);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(2.4);
-      }
-    }
-    .trans-eclipse-out {
-      animation: eclipseOut 0.28s ease-in forwards;
+    .trans-xray-out {
+      animation: xrayOut 0.32s steps(3, end) forwards;
       pointer-events: none;
     }
-    .trans-eclipse-in {
-      animation: eclipseIn 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .trans-xray-in {
+      animation: xrayIn 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    .animate-halo-ring {
-      animation: haloRingPulse 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+    /* 4. PERSIANA CINÉTICA (Louvers / Columnas Escalonadas) */
+    @keyframes louverPanel {
+      0% {
+        transform: scaleY(0);
+      }
+      38%, 62% {
+        transform: scaleY(1);
+      }
+      100% {
+        transform: scaleY(0);
+      }
+    }
+    @keyframes louverContentIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 36px, 0) skewY(2.5deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) skewY(0deg);
+      }
+    }
+    .anim-louver-bar {
+      animation: louverPanel 0.68s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+    }
+    .trans-louver-in {
+      animation: louverContentIn 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
@@ -664,7 +690,7 @@
       return (
         <div
           ref={ref}
-          style={isCollection ? { animationDelay: `${0.14 + index * 0.06}s` } : undefined}
+          style={isCollection ? { animationDelay: `${0.12 + index * 0.06}s` } : undefined}
           className={isCollection ? 'animate-collection-card' : `editorial-reveal ${visible ? 'is-visible' : ''}`}
         >
           <div
@@ -728,9 +754,9 @@
       const nuevaVidaIds = ['01', '02', '03'];
       const gloriaIds = ['01', '02', '03', '04', '05'];
       const [activeCollection, setActiveCollection] = useState(null);
-      const [transitionStyle, setTransitionStyle] = useState('zdepth');
+      const [transitionStyle, setTransitionStyle] = useState('fracture');
       const [transitionPhase, setTransitionPhase] = useState('idle'); // 'idle' | 'out' | 'in'
-      const [showHalo, setShowHalo] = useState(false);
+      const [fxKey, setFxKey] = useState(0);
       const [bannerBg, setBannerBg] = useState(`${IMG_BASE}/${encodeURIComponent('FONDO-CARD-COLECCIÓN_2.jpg')}`);
       const [bannerDesign, setBannerDesign] = useState(`${IMG_BASE}/${encodeURIComponent('DISEÑO-COLECCIÓN.png')}`);
       const [bannerDesign2, setBannerDesign2] = useState(`${IMG_BASE}/${encodeURIComponent('DISEÑO-COLECCIÓN-2.png')}`);
@@ -762,26 +788,22 @@
 
       const closeProductModal = () => setSelectedProduct(null);
 
-      // Transición directa sobre la escena (3D, Blur o Óptica) sin cortinas
       const switchCollectionView = (targetCollection, overrideStyle) => {
         const styleToUse = overrideStyle || transitionStyle;
         if (transitionPhase !== 'idle') return;
 
+        setFxKey((k) => k + 1);
         setTransitionPhase('out');
-        if (styleToUse === 'eclipse') {
-          setShowHalo(true);
-          setTimeout(() => setShowHalo(false), 740);
-        }
 
         setTimeout(() => {
           setActiveCollection(targetCollection);
           window.scrollTo({ top: 0, behavior: 'instant' });
           setTransitionPhase('in');
-        }, 290);
+        }, 300);
 
         setTimeout(() => {
           setTransitionPhase('idle');
-        }, 940);
+        }, 950);
       };
 
       const handleOpenCollection = (colId) => {
@@ -999,28 +1021,47 @@
       ];
 
       const transitionPresets = [
-        { id: 'zdepth', label: '1. Z-Depth 3D' },
-        { id: 'flip', label: '2. Giro 3D' },
-        { id: 'warp', label: '3. Warp Blur' },
-        { id: 'eclipse', label: '4. Eclipse' }
+        { id: 'fracture', label: '1. Fractura' },
+        { id: 'monolith', label: '2. Monolito 3D' },
+        { id: 'xray', label: '3. Negativo X-Ray' },
+        { id: 'louvers', label: '4. Persiana' }
       ];
 
       const getStageAnimClass = () => {
         if (transitionPhase === 'idle') return '';
         const map = {
-          zdepth: transitionPhase === 'out' ? 'trans-zdepth-out' : 'trans-zdepth-in',
-          flip: transitionPhase === 'out' ? 'trans-flip-out' : 'trans-flip-in',
-          warp: transitionPhase === 'out' ? 'trans-warp-out' : 'trans-warp-in',
-          eclipse: transitionPhase === 'out' ? 'trans-eclipse-out' : 'trans-eclipse-in'
+          fracture: transitionPhase === 'out' ? 'trans-fracture-out' : 'trans-fracture-in',
+          monolith: transitionPhase === 'out' ? 'trans-monolith-out' : 'trans-monolith-in',
+          xray: transitionPhase === 'out' ? 'trans-xray-out' : 'trans-xray-in',
+          louvers: transitionPhase === 'out' ? 'opacity-60 transition-opacity duration-200' : 'trans-louver-in'
         };
         return map[transitionStyle] || '';
       };
 
       return (
         <div className="flex-1 w-full py-6 sm:py-24 px-4 sm:px-6 relative overflow-hidden">
-          {/* Halo óptico sutil para el estilo 4 (Eclipse) */}
-          {showHalo && (
-            <div className="fixed top-[28%] left-1/2 w-[50vmax] h-[50vmax] rounded-full border border-lime-400/50 shadow-[0_0_60px_rgba(163,230,53,0.25)] pointer-events-none z-[150] animate-halo-ring" />
+          {/* Efecto de corte láser diagonal para Estilo 1 (Fractura) */}
+          {transitionPhase !== 'idle' && transitionStyle === 'fracture' && (
+            <div
+              key={`slash-${fxKey}`}
+              className="fixed top-1/2 left-1/2 w-[140vw] h-[2px] bg-lime-400 shadow-[0_0_25px_rgba(163,230,53,0.9)] pointer-events-none z-[180] animate-slash-beam"
+            />
+          )}
+
+          {/* Columnas escalonadas para Estilo 4 (Persiana Cinética) */}
+          {transitionPhase !== 'idle' && transitionStyle === 'louvers' && (
+            <div key={`louver-${fxKey}`} className="fixed inset-0 z-[180] pointer-events-none grid grid-cols-6">
+              {[0, 1, 2, 3, 4, 5].map((colIdx) => (
+                <div
+                  key={colIdx}
+                  style={{
+                    animationDelay: `${colIdx * 0.032}s`,
+                    transformOrigin: colIdx % 2 === 0 ? 'top' : 'bottom'
+                  }}
+                  className="h-full bg-zinc-950 border-x border-zinc-900 anim-louver-bar"
+                />
+              ))}
+            </div>
           )}
 
           {activeCollection && (
@@ -1028,10 +1069,10 @@
           )}
 
           <div className="max-w-7xl mx-auto relative z-10 pb-24 sm:pb-0">
-            {/* Barra temporal para que pruebes los 4 estilos de transición */}
+            {/* Barra temporal para que pruebes los 4 estilos rupturistas */}
             <div className="flex flex-wrap items-center justify-between gap-2 mb-5 sm:mb-7 bg-zinc-950/90 border border-zinc-800 rounded-2xl px-3.5 py-2">
               <span className="text-[11px] sm:text-xs text-zinc-400 uppercase tracking-widest font-medium">
-                Probar estilo 3D / Blur:
+                Probar estilo rupturista:
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {transitionPresets.map((preset) => {
@@ -1060,7 +1101,6 @@
               </div>
             </div>
 
-            {/* Escenario 3D donde ocurre la transición directa */}
             <div className="stage-3d">
               <div className={getStageAnimClass()}>
                 {activeCollection === 'nueva-vida-01' ? (
