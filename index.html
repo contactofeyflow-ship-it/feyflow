@@ -467,7 +467,7 @@
         .join('/');
 
     // =========================================================================
-    // POP-UP DE LANZAMIENTO CON EMAILJS Y GRÁFICA COMPLETA SIN RECORTES
+    // POP-UP DE LANZAMIENTO CON EMAILJS Y AVISO DE BANDEJA SPAM
     // =========================================================================
     const LaunchPromoPopup = ({ isOpen, onClose, onRegistered, popupUrl }) => {
       const [email, setEmail] = useState('');
@@ -479,10 +479,10 @@
       const popupCandidates = useMemo(() => {
         const list = [
           popupUrl,
+          `${CDN_BASE}/POP-UP-LANZAMIENTO.png`,
           `${IMG_BASE}/POP-UP-LANZAMIENTO.png`,
           `${IMG_BASE}/POP-UP-LANZAMIENTO.jpg`,
-          `${IMG_BASE}/POP-UP-LANZAMIENTO.webp`,
-          `${IMG_BASE}/pop-up-lanzamiento.png`
+          `${IMG_BASE}/POP-UP-LANZAMIENTO.webp`
         ].filter(Boolean);
         return [...new Set(list)];
       }, [popupUrl]);
@@ -532,7 +532,7 @@
           setSentSuccess(true);
           onRegistered(trimmedEmail);
         } catch (err) {
-          setErrorMsg('No se pudo enviar el correo. Verifica la configuración de tu plantilla en EmailJS e intenta nuevamente.');
+          setErrorMsg('No se pudo enviar el correo. Intenta nuevamente en unos segundos.');
         } finally {
           setSending(false);
         }
@@ -559,7 +559,7 @@
               <Icons.X className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
 
-            {/* Imagen POP-UP-LANZAMIENTO completa sin recortes en altura */}
+            {/* Imagen POP-UP-LANZAMIENTO completa sin recortes */}
             <div className="w-full bg-zinc-950">
               <img
                 key={currentPopupImg}
@@ -574,7 +574,7 @@
               />
             </div>
 
-            {/* Casilla de registro de correo debajo de la gráfica */}
+            {/* Casilla de registro de correo + aviso de spam */}
             <div className="p-3.5 sm:p-4 bg-zinc-950 border-t border-zinc-800/90">
               {sentSuccess ? (
                 <div className="animate-modal-in text-center py-1.5 space-y-2">
@@ -585,8 +585,11 @@
                     ¡EL CUPÓN HA SIDO ENVIADO A TU CORREO!
                   </h3>
                   <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed">
-                    Enviamos tu código <strong className="text-lime-400">FEYFLOW15</strong> a{' '}
-                    <span className="text-white font-medium">{email}</span>. Revisa tu bandeja de entrada o spam.
+                    Enviamos el código <strong className="text-lime-400">FEYFLOW15</strong> a{' '}
+                    <span className="text-white font-medium">{email}</span>.
+                  </p>
+                  <p className="text-amber-300/95 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-2 text-[11px] sm:text-xs leading-snug">
+                    Importante: si no lo ves en tu bandeja principal, recuerda revisar tu carpeta de <strong>Spam</strong> o <strong>Correo no deseado</strong>.
                   </p>
                   <button
                     type="button"
@@ -617,6 +620,10 @@
                       {sending ? 'ENVIANDO...' : 'OBTENER CUPÓN'}
                     </button>
                   </div>
+
+                  <p className="text-zinc-400 text-[11px] text-center leading-tight pt-0.5">
+                    * Recuerda revisar también tu bandeja de <span className="text-zinc-200 font-medium">Spam / Correo no deseado</span>.
+                  </p>
 
                   {errorMsg && (
                     <p className="text-red-400 text-xs bg-red-950/40 border border-red-900/60 rounded-lg px-3 py-1.5">
@@ -1912,7 +1919,7 @@
               const n = normalize(f.path);
               return n.includes('pop-up') || n.includes('popup');
             });
-          if (popupMatch) setRepoPopupUrl(popupMatch.rawUrl);
+          if (popupMatch) setRepoPopupUrl(buildCdnUrl(branch, popupMatch.path));
 
           const videoMatch =
             blobs.find((f) => f.path.split('/').pop() === 'REEL-LANZAMIENTO-BAJO PESO.mp4') ||
