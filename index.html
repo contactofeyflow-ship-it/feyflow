@@ -223,10 +223,8 @@
     const EMAILJS_SERVICE_ID = 'service_xvdhnaj';
     const EMAILJS_TEMPLATE_ID = 'template_r6tab58';
 
-    // Claves de almacenamiento local para Pop-up y Control Admin
+    // Clave de almacenamiento local para recordar si el usuario ya registró su correo
     const STORAGE_POPUP_REGISTERED = 'feyflow_popup_registered_v1';
-    const STORAGE_POPUP_ENABLED = 'feyflow_popup_enabled_v1';
-    const STORAGE_ADMIN_MODE = 'feyflow_admin_mode_v1';
 
     const useEditorialReveal = (delayMs = 0) => {
       const ref = useRef(null);
@@ -311,11 +309,6 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
           <polyline points="22 4 12 14.01 9 11.01" />
-        </svg>
-      ),
-      Shield: ({ className = 'w-4 h-4' }) => (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
         </svg>
       ),
       MessageCircle: ({ className = 'w-5 h-5' }) => (
@@ -1807,81 +1800,19 @@
       const [repoVideoCdnUrl, setRepoVideoCdnUrl] = useState('');
       const [repoLoaded, setRepoLoaded] = useState(false);
 
-      // Estado del Pop-up de lanzamiento y controles Admin
-      const [popupEnabled, setPopupEnabled] = useState(() => {
-        const saved = localStorage.getItem(STORAGE_POPUP_ENABLED);
-        return saved === null ? true : saved === 'true';
-      });
+      // Estado del Pop-up de lanzamiento
       const [isRegistered, setIsRegistered] = useState(() => {
         return localStorage.getItem(STORAGE_POPUP_REGISTERED) === 'true';
       });
       const [showPromoPopup, setShowPromoPopup] = useState(false);
-      const [adminPanelOpen, setAdminPanelOpen] = useState(() => {
-        return localStorage.getItem(STORAGE_ADMIN_MODE) === 'true';
-      });
-      const logoTapRef = useRef({ count: 0, timer: null });
 
       useEffect(() => {
-        if (!popupEnabled || isRegistered) return;
+        if (isRegistered) return;
         const timer = setTimeout(() => {
           setShowPromoPopup(true);
         }, 650);
         return () => clearTimeout(timer);
-      }, [popupEnabled, isRegistered]);
-
-      useEffect(() => {
-        const handleAdminShortcut = (e) => {
-          if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
-            e.preventDefault();
-            setAdminPanelOpen((prev) => {
-              const next = !prev;
-              localStorage.setItem(STORAGE_ADMIN_MODE, String(next));
-              return next;
-            });
-          }
-        };
-        window.addEventListener('keydown', handleAdminShortcut);
-        return () => window.removeEventListener('keydown', handleAdminShortcut);
-      }, []);
-
-      const handleLogoTap = () => {
-        handleNavigate('home');
-        logoTapRef.current.count += 1;
-        clearTimeout(logoTapRef.current.timer);
-        if (logoTapRef.current.count >= 5) {
-          logoTapRef.current.count = 0;
-          setAdminPanelOpen((prev) => {
-            const next = !prev;
-            localStorage.setItem(STORAGE_ADMIN_MODE, String(next));
-            return next;
-          });
-        } else {
-          logoTapRef.current.timer = setTimeout(() => {
-            logoTapRef.current.count = 0;
-          }, 1200);
-        }
-      };
-
-      const handleTogglePopupEnabled = () => {
-        setPopupEnabled((prev) => {
-          const next = !prev;
-          localStorage.setItem(STORAGE_POPUP_ENABLED, String(next));
-          if (!next) {
-            setShowPromoPopup(false);
-          } else if (!isRegistered) {
-            setShowPromoPopup(true);
-          }
-          return next;
-        });
-      };
-
-      const handleResetPopupRegistration = () => {
-        localStorage.removeItem(STORAGE_POPUP_REGISTERED);
-        setIsRegistered(false);
-        if (popupEnabled) {
-          setShowPromoPopup(true);
-        }
-      };
+      }, [isRegistered]);
 
       const handlePopupRegistered = () => {
         localStorage.setItem(STORAGE_POPUP_REGISTERED, 'true');
@@ -1965,12 +1896,12 @@
       return (
         <div className={`min-h-[100dvh] bg-black text-white flex flex-col selection:bg-lime-400 selection:text-black ${activeTab === 'home' ? 'h-[100dvh] overflow-hidden' : ''}`}>
           <header className={`sm:hidden w-full flex justify-center items-center z-40 ${activeTab === 'home' ? 'absolute top-0 left-0 right-0 pt-12 pb-2 bg-transparent' : 'relative pt-7 pb-3 bg-transparent'}`}>
-            <BrandLogo repoLogoUrl={repoLogoUrl} repoLoaded={repoLoaded} className="h-20 w-auto drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]" onClick={handleLogoTap} />
+            <BrandLogo repoLogoUrl={repoLogoUrl} repoLoaded={repoLoaded} className="h-20 w-auto drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]" onClick={() => handleNavigate('home')} />
           </header>
 
           <header className="hidden sm:block fixed top-0 left-0 right-0 z-50 bg-black/75 backdrop-blur-md border-b border-zinc-900/80">
             <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-              <BrandLogo repoLogoUrl={repoLogoUrl} repoLoaded={repoLoaded} className="h-12 w-auto" onClick={handleLogoTap} />
+              <BrandLogo repoLogoUrl={repoLogoUrl} repoLoaded={repoLoaded} className="h-12 w-auto" onClick={() => handleNavigate('home')} />
               <nav className="flex items-center gap-8">
                 {navItems.map(({ id, label }) => {
                   const isActive = activeTab === id;
@@ -2008,55 +1939,6 @@
             onRegistered={handlePopupRegistered}
             popupUrl={repoPopupUrl}
           />
-
-          {/* Panel de Administrador (Ctrl+Shift+A o 5 toques en el logo) */}
-          {adminPanelOpen && (
-            <div className="fixed bottom-16 sm:bottom-5 left-3 sm:left-5 z-[140] bg-zinc-950/95 border border-lime-400/60 rounded-2xl p-3.5 shadow-[0_0_30px_rgba(0,0,0,0.9)] max-w-xs text-xs">
-              <div className="flex items-center justify-between gap-3 pb-2 mb-2 border-b border-zinc-800">
-                <span className="inline-flex items-center gap-1.5 font-anton text-lime-400 tracking-wider uppercase">
-                  <Icons.Shield className="w-3.5 h-3.5" />
-                  <span>ADMIN POP-UP</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAdminPanelOpen(false);
-                    localStorage.setItem(STORAGE_ADMIN_MODE, 'false');
-                  }}
-                  className="text-zinc-400 hover:text-white cursor-pointer"
-                  aria-label="Cerrar panel admin"
-                >
-                  <Icons.X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-zinc-300">Pop-up activo:</span>
-                  <button
-                    type="button"
-                    onClick={handleTogglePopupEnabled}
-                    className={`px-2.5 py-1 rounded-lg font-anton tracking-wider cursor-pointer transition-colors ${
-                      popupEnabled ? 'bg-lime-400 text-black' : 'bg-zinc-800 text-zinc-400'
-                    }`}
-                  >
-                    {popupEnabled ? 'ACTIVADO' : 'DESACTIVADO'}
-                  </button>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-zinc-400">
-                    Estado: <strong className="text-white">{isRegistered ? 'Registrado' : 'Sin registrar'}</strong>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleResetPopupRegistration}
-                    className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-anton tracking-wider cursor-pointer"
-                  >
-                    PROBAR DE NUEVO
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
 
           <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800 px-2 py-2">
             <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
